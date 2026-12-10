@@ -5541,9 +5541,13 @@
           text += " • " + (chosen.length === 1 ? (srcShort[chosen[0]] + " only") : chosen.map(function(k) { return srcShort[k]; }).join(" + "));
         }
         if (notesOnly()) text += " • In the notes";
+        if (activeDomainFilter && typeof MISTAKE_DOMAINS !== "undefined") {
+          const domObj = MISTAKE_DOMAINS.find(function(x) { return x.key === activeDomainFilter; });
+          if (domObj) text += " • " + domObj.label;
+        }
         statScope.textContent = text;
         if (clearFiltersBtn) {
-          const hasFilter = !review && (hasMulti || d !== "ALL" || hasSrcFilter || !notesOnly() || statusFilter !== "ALL" || searchInput.value.trim().length > 0);
+          const hasFilter = !review && (hasMulti || d !== "ALL" || hasSrcFilter || !notesOnly() || statusFilter !== "ALL" || Boolean(activeDomainFilter) || searchInput.value.trim().length > 0);
           clearFiltersBtn.hidden = !hasFilter;
         }
       }
@@ -5947,6 +5951,8 @@
         delete userSelections[qid];
         delete revealedAnswers[qid];
         delete lockedAnswers[qid];
+        delete userConfidence[qid];
+        saveConfidence();
         saveProgress();
         updateSingleCardDOM(qid);
         updateStats();
@@ -5968,6 +5974,7 @@
       }
 
       function setStatusFilter(value) {
+        activeDomainFilter = null;
         statusFilter = value || "ALL";
         syncStatusChips();
         if (resultsShowing()) leaveExamContext();
@@ -6409,6 +6416,8 @@
         if (!e.ids.length) return null;
         e.answers = (e.answers && typeof e.answers === "object") ? e.answers : {};
         e.flags = (e.flags && typeof e.flags === "object") ? e.flags : {};
+        e.qMs = (e.qMs && typeof e.qMs === "object") ? e.qMs : {};
+        e.halfwayWarned = Boolean(e.halfwayWarned);
         e.index = clamp(parseInt(e.index, 10) || 0, 0, e.ids.length - 1);
         e.tpq = parseInt(e.tpq, 10) || 0;
         e.totalMs = Number(e.totalMs) || 0;
@@ -6416,6 +6425,7 @@
         e.runStart = e.runStart ? Number(e.runStart) : null;
         e.paused = Boolean(e.paused);
         if (!e.paused && !e.runStart && !e.submitted) e.runStart = Date.now();
+        e.qEnterAt = (!e.paused && !e.submitted) ? Date.now() : null;
         e.scopeLabel = String(e.scopeLabel || "Mock exam");
         return e;
       }
@@ -7041,13 +7051,14 @@
         disarm(examSubmitBtn);
         disarm(focusNextBtn);
 
-        // Exam answers become practice answers (checked and locked)
+        // Exam answers become practice answers (checked and locked) + update SRS queue
         for (let i = 0; i < exam.ids.length; i++) {
           const id = exam.ids[i];
           if (has(exam.answers, id)) {
             userSelections[id] = exam.answers[id];
             revealedAnswers[id] = true;
             lockedAnswers[id] = true;
+            if (qById[id]) updateSrsForAttempt(id, exam.answers[id] === qById[id].correctIndex);
           }
         }
         saveProgress();
@@ -7682,6 +7693,10 @@
         userSelections = {};
         revealedAnswers = {};
         lockedAnswers = {};
+        userConfidence = {};
+        srsQueue = {};
+        saveConfidence();
+        saveSrs();
         saveProgress();
         leaveExamContext();
         resetShowAll();
@@ -7716,14 +7731,18 @@
             delete revealedAnswers[ids[i]];
             delete lockedAnswers[ids[i]];
             delete highlightsByQid[ids[i]];
+            delete userConfidence[ids[i]];
+            delete srsQueue[ids[i]];
           }
           saveProgress();
           saveHighlights();
+          saveConfidence();
+          saveSrs();
           leaveExamContext();
           applyFilters({});
           renderLecturePicker();
           closeMobileDrawerIfNeeded();
-          showToast("Reset " + nameText + " (" + affected + (affected === 1 ? " question" : " questions") + " cleared). Bookmarks, streak, time and exam history were kept.", 4200);
+          showToast("Reset " + nameText + " (" + affected + (affected === 1 ? " question" : " questions") + " cleared). Notes, bookmarks, streak, time and exam history were kept.", 4200);
         });
       })();
 
@@ -7910,7 +7929,8 @@
           }
           const nb = document.querySelector('#card_' + qid + ' [data-action="toggle-note"]');
           if (nb) { nb.classList.remove("has-note"); nb.textContent = "Add note"; }
-          updateStats();
+          if (statusFilter === "NOTES") applyFilters({ keepPosition: true });
+          else updateStats();
         }
         else if (action === "set-conf") {
           const val = el.getAttribute("data-conf");
@@ -7919,7 +7939,11 @@
           saveConfidence();
           const slot = document.getElementById("conf_" + qid);
           if (slot) slot.innerHTML = confBarHtml(qid, isLockedQ(qid));
-          updateStats();
+          if (statusFilter === "GUESSED" && userConfidence[qid] !== "guess" && userConfidence[qid] !== "5050") {
+            applyFilters({ keepPosition: true });
+          } else {
+            updateStats();
+          }
         }
         else if (action === "toggle-alt-stem") {
           if (altStemOpen[qid]) delete altStemOpen[qid];
@@ -8031,11 +8055,19 @@
         const chosen = letterIdx !== -1 ? letterIdx : numIdx;
         const plainTarget = onRadio || t === bodyEl || t === htmlEl || !t;
 
+        const syncMod = document.getElementById("syncCodeModal");
+        if (syncMod && !syncMod.hidden) {
+          if (key === "Escape") syncMod.hidden = true;
+          return;
+        }
+        if (shortcutsModal && !shortcutsModal.hidden) {
+          if (key === "Escape" || key === "?") { e.preventDefault(); shortcutsModal.hidden = true; }
+          return;
+        }
+
         if (key === "Escape") {
-          if (shortcutsModal && !shortcutsModal.hidden) { shortcutsModal.hidden = true; return; }
           if (calcWidget && !calcWidget.hidden) { closeCalc(); return; }
           if (highlightMenu && !highlightMenu.hidden) { closeHighlightMenu(); return; }
-          if (labDrawer && labDrawer.classList.contains("open")) { if (closeLabDrawerBtn) closeLabDrawerBtn.click(); return; }
           if (sourcePickerPanel && !sourcePickerPanel.hidden) { sourcePickerPanel.hidden = true; if (sourcePickerBtn) sourcePickerBtn.setAttribute("aria-expanded", "false"); return; }
           if (bankPickerPanel && !bankPickerPanel.hidden) { bankPickerPanel.hidden = true; if (bankPickerBtn) bankPickerBtn.setAttribute("aria-expanded", "false"); return; }
           if (focusJumpWrap && !focusJumpWrap.hidden) { focusJumpWrap.hidden = true; focusCounter.hidden = false; return; }
@@ -8073,7 +8105,8 @@
 
         if (key === "/") {
           e.preventDefault();
-          if (filtersCollapsed && mobileMediaQuery.matches) setFilterDrawerCollapsed(false);
+          const topbarEl = searchInput.closest(".topbar");
+          if (topbarEl) topbarEl.classList.add("search-open");
           searchInput.focus();
           return;
         }
@@ -8164,6 +8197,7 @@
           if (document.getElementById("notesOnlyToggle")) document.getElementById("notesOnlyToggle").checked = true;
           renderLecturePicker();
           diagnosticSelect.value = "ALL";
+          activeDomainFilter = null;
           statusFilter = "ALL";
           syncStatusChips();
           searchInput.value = "";
@@ -8487,6 +8521,8 @@
           return;
         }
         if (!isL) return;
+        const syncMod = document.getElementById("syncCodeModal");
+        if ((syncMod && !syncMod.hidden) || (shortcutsModal && !shortcutsModal.hidden)) return;
         const t = e.target;
         const tag = (t && t.tagName) ? t.tagName.toUpperCase() : "";
         if ((tag === "INPUT" && t.type !== "radio") || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
@@ -9175,7 +9211,12 @@
         const todayDone = todayRec.answered || 0;
         const dailyGoal = studyGoal.daily || 40;
         const todayPct = Math.min(100, Math.round((todayDone / dailyGoal) * 100));
-        const remainingBank = Math.max(0, QUESTION_BANK.length - Object.keys(userSelections).length);
+        const scopedBank = (typeof examBank === "function") ? examBank() : QUESTION_BANK;
+        let scopedAnswered = 0;
+        for (let i = 0; i < scopedBank.length; i++) {
+          if (has(userSelections, scopedBank[i].id)) scopedAnswered++;
+        }
+        const remainingBank = Math.max(0, scopedBank.length - scopedAnswered);
         let countdownText = "Set your exam date to calculate daily pace";
         if (studyGoal.date) {
           const examDt = new Date(studyGoal.date + "T09:00:00");
