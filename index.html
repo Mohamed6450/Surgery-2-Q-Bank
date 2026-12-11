@@ -2270,12 +2270,12 @@
       .sidebar-top-bar { grid-template-columns: 1fr; }
     }
 
-    /* ---------- Top Bar Showing & Answered Filter Pills ---------- */
-    .showing-pill:hover, .answered-pill:hover {
+    /* ---------- Top Bar All, Showing & Answered Filter Pills ---------- */
+    .all-pill:hover, .showing-pill:hover, .answered-pill:hover {
       border-color: var(--accent);
       color: var(--text-main);
     }
-    .showing-pill.is-active {
+    .all-pill.is-active, .showing-pill.is-active {
       background: var(--surface-hover);
       border-color: var(--text-secondary);
       color: var(--text-main);
@@ -3309,12 +3309,21 @@
     @media (max-width: 640px) { .topbar .search-box { max-width: none; } }
     body.exam-active .topbar .topbar-kbd { display: none; }
 
-    /* Compact top area: tighter padding; the scope badge shrinks instead of wrapping to its own line */
+    /* Compact top area: strictly 2-row header (Row 1: topbar, Row 2: stats-row) across all viewports */
     @media (min-width: 961px) {
-      .topbar { padding-top: 8px; padding-bottom: 8px; }
-      .stats-row { padding-bottom: 8px; row-gap: 6px; }
+      .topbar { padding-top: 8px; padding-bottom: 8px; flex-wrap: nowrap; }
+      .stats-row {
+        padding-bottom: 8px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        gap: 6px;
+      }
+      .stats-row::-webkit-scrollbar { display: none; }
+      .stats-row > * { flex-shrink: 0; }
+      .stats-row .stats-row-right { flex: 1 1 0; min-width: 0; justify-content: flex-end; overflow: hidden; }
     }
-    .stats-row-right { flex: 1 1 0; min-width: 150px; justify-content: flex-end; }
+    .stats-row-right { flex: 1 1 0; min-width: 0; justify-content: flex-end; }
     .stats-row-right .random-badge { min-width: 0; max-width: 100%; overflow: hidden; }
     .stats-row-right .random-badge #statScope { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
     @media (max-width: 960px) {
@@ -3325,13 +3334,13 @@
       .topbar { flex-wrap: nowrap; }
       .topbar .search-box { flex: 1 1 0; min-width: 120px; }
     }
-    /* Small laptops (sidebar visible): tool buttons go icon-only so the stat pills stay on one line */
-    @media (min-width: 961px) and (max-width: 1280px) {
-      .stats-row .stats-tool-btn > span:not([aria-hidden]) { display: none; }
-      .stats-row .stats-tool-btn { padding: 0 9px; gap: 4px; }
+    /* Laptops (sidebar visible, up to 1520px): tool buttons go sleek icon-only so all pills + scope stay on 1 single row */
+    @media (min-width: 961px) and (max-width: 1520px) {
+      .stats-row .stats-tool-btn > span:not([aria-hidden]):not(.hl-dot) { display: none; }
+      .stats-row .stats-tool-btn { padding: 0 8px; gap: 4px; }
     }
-    /* Narrow laptops: no room for the scope badge; the sidebar picker already shows the scope */
-    @media (min-width: 961px) and (max-width: 1100px) {
+    /* Narrow laptops / iPad landscape: hide redundant right-side scope pill (sidebar already shows it) */
+    @media (min-width: 961px) and (max-width: 1220px) {
       .stats-row-right { display: none; }
     }
 
@@ -3645,9 +3654,9 @@
       .q-note-input, .goal-input, .sync-textarea { font-size: 16px; }
     }
     @media (min-width: 961px) and (max-width: 1240px) {
-      .stats-row { gap: 5px; }
-      .stats-row .stat-pill { padding: 0 8px; font-size: 0.74rem; }
-      .stats-row .stats-tool-btn { padding: 0 8px; gap: 4px; }
+      .stats-row { gap: 4px; }
+      .stats-row .stat-pill { padding: 0 7px; font-size: 0.72rem; }
+      .stats-row .stats-tool-btn { padding: 0 7px; gap: 4px; }
       .stats-row .stats-tool-btn > span:not([aria-hidden]):not(.hl-dot) { display: none; }
     }
     @media (max-width: 640px) {
@@ -4080,6 +4089,7 @@
             <svg class="ic" aria-hidden="true" style="width:13px;height:13px"><use href="#i-zap"></use></svg>
             <span>Exam-Mode</span>
           </button>
+          <button type="button" id="allFilterBtn" class="stat-pill stat-filter-btn all-pill is-active" aria-pressed="true" title="Show all questions in your currently applied filters">ALL <strong id="statAll">0</strong></button>
           <button type="button" id="showingFilterBtn" class="stat-pill stat-filter-btn showing-pill" aria-pressed="false" title="Show only questions you have not answered yet (click again to show all)">NOT Answered <strong id="statUnanswered">0</strong></button>
           <button type="button" id="answeredFilterBtn" class="stat-pill stat-filter-btn answered-pill" aria-pressed="false" title="Show only questions you have answered (click again to show all)">Answered <strong id="statAnswered">0 / 1028</strong></button>
           <button type="button" id="correctFilterBtn" class="stat-pill stat-filter-btn correct-pill" aria-pressed="false" title="Show only correctly answered questions (click again to show all)">Correct <strong id="statCorrect">0</strong> <span id="statPercent">0%</span></button>
@@ -5238,6 +5248,12 @@
         for (let i = 0; i < statusChips.length; i++) {
           statusChips[i].classList.toggle("active", statusChips[i].getAttribute("data-status-filter") === statusFilter);
         }
+        const allBtn = document.getElementById("allFilterBtn");
+        if (allBtn) {
+          const on = statusFilter === "ALL" && !activeDomainFilter;
+          allBtn.classList.toggle("is-active", on);
+          allBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        }
         const sBtn = document.getElementById("showingFilterBtn");
         if (sBtn) {
           const on = statusFilter === "UNANSWERED";
@@ -5594,6 +5610,8 @@
           guessEl.textContent = String(guessN);
         }
         const b = review ? s : setCounts(baseQuestions);
+        const statAllEl = document.getElementById("statAll");
+        if (statAllEl) statAllEl.textContent = String(b.total);
         statUnanswered.textContent = String(b.unanswered);
         statAnswered.textContent = b.answered + " / " + b.total;
         const bp = pct(b.correct, b.graded);
@@ -8207,6 +8225,7 @@
         });
       }
 
+      const allFilterBtn = document.getElementById("allFilterBtn");
       const showingFilterBtn = document.getElementById("showingFilterBtn");
       const answeredFilterBtn = document.getElementById("answeredFilterBtn");
       const correctFilterBtn = document.getElementById("correctFilterBtn");
@@ -8218,6 +8237,9 @@
         syncStatusChips();
         applyFilters({ landing: true });
         if (viewMode === "focus") window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      if (allFilterBtn) {
+        allFilterBtn.addEventListener("click", function() { toggleTopStatusFilter("ALL"); });
       }
       if (showingFilterBtn) {
         showingFilterBtn.addEventListener("click", function() { toggleTopStatusFilter("UNANSWERED"); });
