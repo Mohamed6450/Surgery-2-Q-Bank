@@ -3676,12 +3676,91 @@
       .lec-stat-row { flex-direction: column; align-items: flex-start; gap: 4px; }
     }
 
-    /* Print / Save PDF Revision Sheet */
+    /* Print / Save PDF Filter Compartment & Revision Sheet */
+    .print-src-row {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+    }
+    .print-src-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .print-src-chip input { margin: 0; accent-color: var(--accent); cursor: pointer; }
+    .print-inc-grid {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+    }
+    .print-inc-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .print-inc-item input { margin: 0; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+    @media (max-width: 640px) {
+      .print-inc-grid { grid-template-columns: 1fr; }
+    }
+    .print-sheet-mount { display: none; }
+
     @media print {
       .sidebar, .top-header, .header-hover-zone, .nav-scrim, .toast, .calc-widget,
       .lab-drawer, .shortcuts-modal, .sync-modal-backdrop, .focus-nav, .load-more-bar,
       .q-footer, .bookmark-btn, .strike-btn, .alt-stem-toggle, .q-note-clear,
-      .weakness-report-card, .exam-setup-card, .overview-card, .review-banner { display: none !important; }
+      .weakness-report-card, .exam-setup-card, .print-setup-card, .overview-card, .review-banner { display: none !important; }
+      body.is-printing-sheet #questionsContainer,
+      body.is-printing-sheet #paginationContainer,
+      body.is-printing-sheet #examContainer { display: none !important; }
+      body.is-printing-sheet .print-sheet-mount { display: block !important; color: #111827 !important; background: #ffffff !important; }
+      .ps-header { border-bottom: 2px solid #0f4c81; padding-bottom: 8px; margin-bottom: 14px; }
+      .ps-title { margin: 0 0 3px; font-size: 15pt; font-weight: 700; color: #0f172a; }
+      .ps-meta { margin: 0; font-size: 8.8pt; color: #475569; }
+      .ps-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 11px;
+        background: #ffffff;
+      }
+      .ps-card-head { display: flex; justify-content: space-between; gap: 8px; font-size: 8.2pt; font-weight: 700; color: #475569; margin-bottom: 5px; }
+      .ps-stem { font-size: 10pt; line-height: 1.45; color: #0f172a; margin: 0 0 7px; font-weight: 500; }
+      .ps-opts { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 3px; }
+      .ps-opt { font-size: 9.2pt; padding: 3px 7px; border: 1px solid #e5e7eb; border-radius: 5px; color: #1f2937; }
+      .ps-opt.is-ans { border-color: #059669; background: #ecfdf5; font-weight: 700; color: #065f46; }
+      .ps-exp { font-size: 8.8pt; line-height: 1.42; color: #1f2937; border-top: 1px solid #e5e7eb; padding-top: 6px; margin-top: 6px; }
+      .ps-optnotes { margin: 5px 0 0; padding-left: 16px; font-size: 8.3pt; color: #374151; }
+      .ps-optnotes li { margin-bottom: 2px; }
+      .ps-ref { margin-top: 5px; font-size: 8pt; color: #475569; background: #f8fafc; border-left: 3px solid #d97706; padding: 3px 7px; }
+      .ps-note { margin-top: 5px; font-size: 8.3pt; color: #1e293b; background: #eff6ff; border-left: 3px solid #2563eb; padding: 4px 7px; }
+      .ps-key-section { break-before: page; page-break-before: always; margin-top: 16px; }
+      .ps-key-title { font-size: 13pt; font-weight: 700; color: #0f172a; border-bottom: 2px solid #0f4c81; padding-bottom: 5px; margin: 0 0 10px; }
+      .ps-key-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 12px; font-size: 8.5pt; }
+      .ps-key-item { border-bottom: 1px solid #e5e7eb; padding-bottom: 3px; }
       body, .app, .content, .main-container {
         display: block !important;
         background: #ffffff !important;
@@ -4178,6 +4257,98 @@
           <div id="examHistory"></div>
         </section>
 
+        <!-- Print / Save PDF filter compartment -->
+        <section id="printSetupPanel" class="weakness-report-card exam-setup-card print-setup-card" aria-label="Print or save PDF revision sheet">
+          <div class="report-header">
+            <div>
+              <h2 class="report-title">Print / Save PDF revision sheet</h2>
+              <p class="report-subtitle">Pick exactly which lectures, sources, question statuses, and study details to include — without changing your active study filters.</p>
+            </div>
+            <button type="button" id="closePrintSetupBtn" class="btn-ghost-close">
+              <svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg><span>Close</span>
+            </button>
+          </div>
+
+          <div class="exam-setup-grid">
+            <div class="field exam-custom-field">
+              <div class="exam-custom-bar">
+                <span class="field-label">Pick specialties and/or lectures to print</span>
+                <span class="exam-custom-actions">
+                  <span id="printLecCount" class="exam-custom-count" aria-live="polite">0 lectures · 0 SBAs</span>
+                  <button type="button" id="printLecCurrentBtn" class="lec-mini-btn" title="Copy your currently selected sidebar lectures">Use current</button>
+                  <button type="button" id="printLecAllBtn" class="lec-mini-btn">All</button>
+                  <button type="button" id="printLecClearBtn" class="lec-mini-btn">Clear</button>
+                </span>
+              </div>
+              <div id="printLecTree" class="exam-custom-tree" role="group" aria-label="Lectures to print"></div>
+            </div>
+
+            <div class="field">
+              <label for="printStatusSelect" class="field-label">Question status</label>
+              <select id="printStatusSelect" class="field-select">
+                <option value="ALL" selected="">All questions</option>
+                <option value="INCORRECT">Incorrect only</option>
+                <option value="UNANSWERED">Unanswered only</option>
+                <option value="ANSWERED">Answered only</option>
+                <option value="CORRECT">Correct only</option>
+                <option value="BOOKMARKED">Saved (Bookmarked) only</option>
+                <option value="DUE">Due today (Spaced Repetition) only</option>
+                <option value="NOTES">With my personal notes only</option>
+                <option value="GUESSED">Lucky guesses (50-50 / Guessed) only</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="printModeSelect" class="field-label">Question wording</label>
+              <select id="printModeSelect" class="field-select">
+                <option value="study" selected="">Studying-Mode (full clues)</option>
+                <option value="exam">Exam-Mode (harder wording)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="printPaperSelect" class="field-label">Paper</label>
+              <select id="printPaperSelect" class="field-select">
+                <option value="ALL" selected="">All papers (P1 + P2)</option>
+                <option value="P1">Paper 1 — Applied Basic Sciences</option>
+                <option value="P2">Paper 2 — Principles of Surgery-in-General</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="printOrderSelect" class="field-label">Question order</label>
+              <select id="printOrderSelect" class="field-select">
+                <option value="lecture" selected="">Grouped by lecture</option>
+                <option value="shuffled">Shuffled</option>
+              </select>
+            </div>
+
+            <div class="print-src-row" id="printSourceRow" role="group" aria-label="Question sources for printing">
+              <span class="field-label" style="margin-right:4px;">Sources:</span>
+              <label class="print-src-chip"><input type="checkbox" class="print-src-cb" value="claude" checked="">Claude</label>
+              <label class="print-src-chip"><input type="checkbox" class="print-src-cb" value="gemini" checked="">Gemini</label>
+              <label class="print-src-chip"><input type="checkbox" class="print-src-cb" value="mrcs" checked="">Pure MRCS</label>
+              <label class="print-src-chip"><input type="checkbox" class="print-src-cb" value="mock1" checked="">Mock-1</label>
+              <label class="print-src-chip" style="margin-left:auto;"><input type="checkbox" id="printNotesOnlyCb" checked="">Only what's in the notes</label>
+            </div>
+
+            <div class="print-inc-grid" role="group" aria-label="Content to include in printout">
+              <label class="print-inc-item"><input type="checkbox" id="printIncExp" checked=""><span>Show correct answer &amp; clinical explanation</span></label>
+              <label class="print-inc-item"><input type="checkbox" id="printIncOptNotes" checked=""><span>Show "Why other options are wrong"</span></label>
+              <label class="print-inc-item"><input type="checkbox" id="printIncRef" checked=""><span>Show lecture page / slide reference</span></label>
+              <label class="print-inc-item"><input type="checkbox" id="printIncNotes" checked=""><span>Show my personal study notes</span></label>
+              <label class="print-inc-item" style="grid-column:1 / -1;"><input type="checkbox" id="printKeyAtEnd"><span>Worksheet mode: keep questions clean and move the Answer Key (plus checked details above) to the end</span></label>
+            </div>
+          </div>
+
+          <div class="exam-setup-foot">
+            <p id="printSetupSummary" class="exam-setup-summary"></p>
+            <button type="button" id="printLaunchBtn" class="btn btn-primary">
+              <svg class="ic" aria-hidden="true"><use href="#i-book-open"></use></svg><span>Print / Save as PDF</span>
+            </button>
+          </div>
+        </section>
+
         <!-- Weakest lectures report -->
         <section id="weaknessReportPanel" class="weakness-report-card" aria-label="Weakest lectures report">
           <div class="report-header">
@@ -4368,6 +4539,7 @@
     </div>
   </div>
 
+  <div id="printSheetMount" class="print-sheet-mount" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
   <script>
@@ -4450,6 +4622,7 @@
       let filtersCollapsed = window.matchMedia("(max-width: 960px)").matches;
       let reportOpen = false;
       let examSetupOpen = false;
+      let printSetupOpen = false;
       let hoveredQuestionId = null;
       let activeQid = null;
       let kbdMode = false;
@@ -6403,6 +6576,7 @@
       }
 
       function openReport() {
+        if (typeof closePrintSetup === "function") closePrintSetup();
         reportOpen = true;
         weaknessReportPanel.classList.add("is-open");
         weaknessReportBtn.classList.add("active");
@@ -6664,6 +6838,7 @@
         examSetupPanel.classList.add("is-open");
         examLaunchBtn.classList.add("active");
         closeReport();
+        if (typeof closePrintSetup === "function") closePrintSetup();
         populateExamSetup();
       }
 
@@ -7467,15 +7642,15 @@
         }
         const cloneViews = clone.querySelector("#viewsNav");
         if (cloneViews) cloneViews.removeAttribute("inert");
-        ["#weaknessReportPanel", "#examSetupPanel"].forEach(function(sel) {
+        ["#weaknessReportPanel", "#examSetupPanel", "#printSetupPanel"].forEach(function(sel) {
           const el = clone.querySelector(sel);
           if (el) el.classList.remove("is-open");
         });
-        ["#weaknessReportBtn", "#examLaunchBtn"].forEach(function(sel) {
+        ["#weaknessReportBtn", "#examLaunchBtn", "#printSetBtn"].forEach(function(sel) {
           const el = clone.querySelector(sel);
           if (el) el.classList.remove("active");
         });
-        ["#weaknessReportContent", "#performanceAnalytics", "#questionsContainer", "#paginationContainer", "#examContainer", "#overviewGrid", "#overviewSummary", "#examHistory", "#examScopeSelect", "#examCountSelect", "#examSetupSummary", "#examCustomTree"].forEach(function(sel) {
+        ["#weaknessReportContent", "#performanceAnalytics", "#questionsContainer", "#paginationContainer", "#examContainer", "#overviewGrid", "#overviewSummary", "#examHistory", "#examScopeSelect", "#examCountSelect", "#examSetupSummary", "#examCustomTree", "#printLecTree", "#printSetupSummary", "#printSheetMount"].forEach(function(sel) {
           const el = clone.querySelector(sel);
           if (el) el.innerHTML = "";
         });
@@ -8090,6 +8265,7 @@
           if (bankPickerPanel && !bankPickerPanel.hidden) { bankPickerPanel.hidden = true; if (bankPickerBtn) bankPickerBtn.setAttribute("aria-expanded", "false"); return; }
           if (focusJumpWrap && !focusJumpWrap.hidden) { focusJumpWrap.hidden = true; focusCounter.hidden = false; return; }
           if (examSetupOpen) { closeExamSetup(); return; }
+          if (printSetupOpen && typeof closePrintSetup === "function") { closePrintSetup(); return; }
           if (reportOpen) { closeReport(); return; }
           if (mobileMediaQuery.matches && !filtersCollapsed) setFilterDrawerCollapsed(true);
           return;
@@ -9383,23 +9559,314 @@
         setTimeout(syncFade, 60);
       })();
 
-      // Print / Save PDF revision sheet
+      // Print / Save PDF Revision Sheet Filter Compartment
       const printSetBtn = document.getElementById("printSetBtn");
-      if (printSetBtn) {
-        printSetBtn.addEventListener("click", function() {
-          if (!activeQuestions.length) {
-            showToast("No questions in the current filter to print.");
-            return;
-          }
-          if (activeQuestions.length > renderedLimit && activeQuestions.length <= 200) loadAll();
-          document.querySelectorAll(".q-note-box").forEach(function(box) {
-            const ta = box.querySelector("textarea");
-            if (ta && ta.value.trim()) box.hidden = false;
-          });
-          closeMobileDrawerIfNeeded();
-          setTimeout(function() { window.print(); }, 80);
+      const printSetupPanel = document.getElementById("printSetupPanel");
+      const closePrintSetupBtn = document.getElementById("closePrintSetupBtn");
+      const printLecTree = document.getElementById("printLecTree");
+      const printLecCount = document.getElementById("printLecCount");
+      const printLecCurrentBtn = document.getElementById("printLecCurrentBtn");
+      const printLecAllBtn = document.getElementById("printLecAllBtn");
+      const printLecClearBtn = document.getElementById("printLecClearBtn");
+      const printStatusSelect = document.getElementById("printStatusSelect");
+      const printModeSelect = document.getElementById("printModeSelect");
+      const printPaperSelect = document.getElementById("printPaperSelect");
+      const printOrderSelect = document.getElementById("printOrderSelect");
+      const printNotesOnlyCb = document.getElementById("printNotesOnlyCb");
+      const printIncExp = document.getElementById("printIncExp");
+      const printIncOptNotes = document.getElementById("printIncOptNotes");
+      const printIncRef = document.getElementById("printIncRef");
+      const printIncNotes = document.getElementById("printIncNotes");
+      const printKeyAtEnd = document.getElementById("printKeyAtEnd");
+      const printSetupSummary = document.getElementById("printSetupSummary");
+      const printLaunchBtn = document.getElementById("printLaunchBtn");
+      const printSheetMount = document.getElementById("printSheetMount");
+      const printSelectedLecs = new Set();
+      let printLecsInitialized = false;
+
+      function getPrintSelectedSources() {
+        const set = new Set();
+        document.querySelectorAll(".print-src-cb:checked").forEach(function(cb) { set.add(cb.value); });
+        return set;
+      }
+
+      function matchesPrintNonLectureFilters(q, srcSet, statusVal, paperVal, notesOnlyFlag) {
+        if (!srcSet.has(q.source)) return false;
+        if (notesOnlyFlag && isOffNotes(q)) return false;
+        if (paperVal !== "ALL" && q.paper !== paperVal) return false;
+        const hasAns = has(userSelections, q.id);
+        if (statusVal === "UNANSWERED" && hasAns) return false;
+        if (statusVal === "ANSWERED" && !hasAns) return false;
+        if (statusVal === "CORRECT" && (!hasAns || !isGradedQ(q.id) || userSelections[q.id] !== q.correctIndex)) return false;
+        if (statusVal === "INCORRECT" && (!hasAns || !isGradedQ(q.id) || userSelections[q.id] === q.correctIndex)) return false;
+        if (statusVal === "BOOKMARKED" && !bookmarkedIds[q.id]) return false;
+        if (statusVal === "DUE" && !isSrsDue(q.id)) return false;
+        if (statusVal === "NOTES" && !(userNotes[q.id] && String(userNotes[q.id]).trim())) return false;
+        if (statusVal === "GUESSED" && userConfidence[q.id] !== "guess" && userConfidence[q.id] !== "5050") return false;
+        return true;
+      }
+
+      function getPrintPool() {
+        const srcSet = getPrintSelectedSources();
+        const statusVal = printStatusSelect ? printStatusSelect.value : "ALL";
+        const paperVal = printPaperSelect ? printPaperSelect.value : "ALL";
+        const notesOnlyFlag = printNotesOnlyCb ? printNotesOnlyCb.checked : true;
+        return QUESTION_BANK.filter(function(q) {
+          if (!printSelectedLecs.has(q.lectureId)) return false;
+          return matchesPrintNonLectureFilters(q, srcSet, statusVal, paperVal, notesOnlyFlag);
         });
       }
+
+      function renderPrintSetupUI() {
+        if (!printLecTree) return;
+        const srcSet = getPrintSelectedSources();
+        const statusVal = printStatusSelect ? printStatusSelect.value : "ALL";
+        const paperVal = printPaperSelect ? printPaperSelect.value : "ALL";
+        const notesOnlyFlag = printNotesOnlyCb ? printNotesOnlyCb.checked : true;
+        const perLec = {};
+        for (let i = 0; i < QUESTION_BANK.length; i++) {
+          const q = QUESTION_BANK[i];
+          if (matchesPrintNonLectureFilters(q, srcSet, statusVal, paperVal, notesOnlyFlag)) {
+            perLec[q.lectureId] = (perLec[q.lectureId] || 0) + 1;
+          }
+        }
+        const parts = [];
+        for (let i = 0; i < topicsInOrder.length; i++) {
+          const t = topicsInOrder[i];
+          const mod = MOD_KEYS[t] || "";
+          const lecs = LECTURES_META.filter(function(m) { return m.topic === t; });
+          const picked = lecs.filter(function(m) { return printSelectedLecs.has(m.id); }).length;
+          let specTotal = 0;
+          lecs.forEach(function(m) { specTotal += perLec[m.id] || 0; });
+          parts.push(
+            '<div class="exam-custom-spec">' +
+              '<label class="spec-check-lbl exam-custom-spec-lbl">' +
+                '<input type="checkbox" class="print-spec-cb" data-spec="' + escapeHtml(t) + '"' + (picked === lecs.length && lecs.length ? " checked" : "") + (picked > 0 && picked < lecs.length ? ' data-indeterminate="1"' : "") + '>' +
+                (mod ? '<span class="module-dot" data-mod="' + mod + '" style="flex-shrink:0;"></span>' : '') +
+                '<span class="spec-name">' + escapeHtml(MOD_SHORT[t] || t) + '</span>' +
+                '<span class="spec-cnt">' + specTotal + '</span>' +
+              '</label>' +
+              '<div class="exam-custom-lecs">' +
+                lecs.map(function(m) {
+                  return '<label class="lec-item-lbl">' +
+                    '<span class="lec-item-left">' +
+                      '<input type="checkbox" class="print-lec-cb" data-lecid="' + escapeHtml(m.id) + '"' + (printSelectedLecs.has(m.id) ? " checked" : "") + '>' +
+                      '<span class="lec-item-name">' + escapeHtml(shortLecName(m.id)) + '</span>' +
+                    '</span>' +
+                    '<span class="lec-item-cnt">' + (perLec[m.id] || 0) + '</span>' +
+                  '</label>';
+                }).join("") +
+              '</div>' +
+            '</div>'
+          );
+        }
+        printLecTree.innerHTML = parts.join("");
+        printLecTree.querySelectorAll('[data-indeterminate="1"]').forEach(function(cb) { cb.indeterminate = true; });
+        const pool = getPrintPool();
+        if (printLecCount) {
+          printLecCount.textContent = printSelectedLecs.size + (printSelectedLecs.size === 1 ? " lecture · " : " lectures · ") + pool.length + " SBAs";
+        }
+        const keyAtEnd = printKeyAtEnd && printKeyAtEnd.checked;
+        if (printIncExp) printIncExp.disabled = false;
+        if (printIncOptNotes) printIncOptNotes.disabled = false;
+        if (printSetupSummary) {
+          const modeTxt = (printModeSelect && printModeSelect.value === "exam") ? "Exam-Mode" : "Studying-Mode";
+          const wantExp = Boolean(printIncExp && printIncExp.checked);
+          const wantOpt = Boolean(printIncOptNotes && printIncOptNotes.checked);
+          const layoutTxt = keyAtEnd
+            ? (wantExp || wantOpt ? "Worksheet + Answer Key & explanations at back" : "Worksheet + compact Answer Key at back")
+            : (wantExp ? "Questions + inline answers & explanations" : (wantOpt ? "Questions + inline distractor notes" : "Questions only"));
+          printSetupSummary.innerHTML = '<strong>' + pool.length + ' question' + (pool.length === 1 ? '' : 's') + '</strong> ready to print · ' + modeTxt +
+            '<span class="exam-setup-note">' + layoutTxt + (pool.length > 250 ? ' · Tip: very large printouts (250+ Qs) may take a few seconds in the browser print dialog.' : ' · Uses your browser Print → Save as PDF dialog cleanly.') + '</span>';
+        }
+        if (printLaunchBtn) {
+          printLaunchBtn.disabled = pool.length === 0;
+          const sp = printLaunchBtn.querySelector("span");
+          if (sp) sp.textContent = pool.length ? ("Print / Save PDF (" + pool.length + ")") : "Print / Save as PDF";
+        }
+      }
+
+      function openPrintSetup() {
+        if (!printSetupPanel) return;
+        if (!printLecsInitialized) {
+          printLecsInitialized = true;
+          if (selectedLectures.size > 0) selectedLectures.forEach(function(id) { printSelectedLecs.add(id); });
+          else LECTURES_META.forEach(function(m) { printSelectedLecs.add(m.id); });
+        }
+        closeExamSetup();
+        closeReport();
+        printSetupOpen = true;
+        printSetupPanel.classList.add("is-open");
+        if (printSetBtn) printSetBtn.classList.add("active");
+        renderPrintSetupUI();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function closePrintSetup() {
+        if (!printSetupPanel) return;
+        printSetupOpen = false;
+        printSetupPanel.classList.remove("is-open");
+        if (printSetBtn) printSetBtn.classList.remove("active");
+      }
+
+      function buildAndPrintSheet() {
+        const pool = getPrintPool();
+        if (!pool.length || !printSheetMount) {
+          showToast("Select at least 1 matching question to print.");
+          return;
+        }
+        const list = (printOrderSelect && printOrderSelect.value === "shuffled") ? fisherYatesShuffle(pool) : pool.slice();
+        const useExam = printModeSelect && printModeSelect.value === "exam";
+        const keyAtEnd = Boolean(printKeyAtEnd && printKeyAtEnd.checked);
+        const wantExp = Boolean(printIncExp && printIncExp.checked);
+        const wantOptNotes = Boolean(printIncOptNotes && printIncOptNotes.checked);
+        const incExp = !keyAtEnd && wantExp;
+        const incOptNotes = !keyAtEnd && wantOptNotes;
+        const incRef = Boolean(printIncRef && printIncRef.checked);
+        const incNotes = Boolean(printIncNotes && printIncNotes.checked);
+
+        const statusLbl = printStatusSelect ? printStatusSelect.options[printStatusSelect.selectedIndex].text : "All questions";
+        const paperLbl = printPaperSelect ? printPaperSelect.options[printPaperSelect.selectedIndex].text : "All papers";
+        const dateStr = new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+
+        function buildWrongNotesHtml(q) {
+          if (!Array.isArray(q.optionNotes)) return "";
+          const items = [];
+          for (let k = 0; k < q.options.length; k++) {
+            if (k !== q.correctIndex && q.optionNotes[k]) {
+              items.push('<li><strong>' + LETTERS[k] + ':</strong> ' + escapeHtml(q.optionNotes[k]) + '</li>');
+            }
+          }
+          return items.length ? '<ul class="ps-optnotes">' + items.join("") + '</ul>' : "";
+        }
+        function buildRefHtml(q) {
+          if (!q.ref || !(q.ref.lec || q.ref.note || q.ref.sec)) return "";
+          const rParts = [];
+          if (q.ref.lec) rParts.push(escapeHtml(q.ref.lec));
+          if (q.ref.sec) rParts.push(escapeHtml(q.ref.sec));
+          if (q.ref.lp) rParts.push((q.ref.unit === "slide" ? "Slide " : "Page ") + escapeHtml(String(q.ref.lp)));
+          return rParts.length ? '<div class="ps-ref"><strong>Lecture Ref:</strong> ' + rParts.join(" · ") + '</div>' : "";
+        }
+        function buildNoteHtml(q) {
+          if (!userNotes[q.id] || !String(userNotes[q.id]).trim()) return "";
+          return '<div class="ps-note"><strong>My Study Note:</strong> ' + escapeHtml(userNotes[q.id]) + '</div>';
+        }
+
+        const cardsHtml = list.map(function(q, idx) {
+          const stemText = (useExam && q.stemExam) ? q.stemExam : q.stem;
+          const optsHtml = q.options.map(function(opt, oi) {
+            const isAns = incExp && oi === q.correctIndex;
+            return '<li class="ps-opt' + (isAns ? ' is-ans' : '') + '"><strong>' + LETTERS[oi] + '.</strong> ' + escapeHtml(opt) + (isAns ? ' ✓' : '') + '</li>';
+          }).join("");
+
+          let expBlock = "";
+          if (incExp || incOptNotes) {
+            const notesUl = incOptNotes ? buildWrongNotesHtml(q) : "";
+            expBlock = '<div class="ps-exp">' +
+              (incExp ? ('<strong>Answer: ' + LETTERS[q.correctIndex] + '</strong> — ' + richText(q.explanation)) : '<strong>Why other options are wrong:</strong>') +
+              notesUl +
+            '</div>';
+          }
+
+          const refBlock = (!keyAtEnd && incRef) ? buildRefHtml(q) : "";
+          const noteBlock = (!keyAtEnd && incNotes) ? buildNoteHtml(q) : "";
+
+          return '<article class="ps-card">' +
+            '<div class="ps-card-head"><span>Q' + (idx + 1) + ' · ' + escapeHtml(q.id) + '</span><span>' + escapeHtml(MOD_SHORT[q.topic] || q.topic) + ' · ' + escapeHtml(shortLecName(q.lectureId)) + '</span></div>' +
+            '<p class="ps-stem">' + escapeHtml(stemText) + '</p>' +
+            '<ul class="ps-opts">' + optsHtml + '</ul>' +
+            expBlock + refBlock + noteBlock +
+          '</article>';
+        }).join("");
+
+        let keySection = "";
+        if (keyAtEnd) {
+          if (wantExp || wantOptNotes || incRef || incNotes) {
+            keySection = '<section class="ps-key-section"><h2 class="ps-key-title">Answer Key &amp; Explanations (' + list.length + ' Questions)</h2>' +
+              list.map(function(q, idx) {
+                return '<article class="ps-card">' +
+                  '<div class="ps-card-head"><span>Q' + (idx + 1) + ' · ' + escapeHtml(q.id) + '</span><span>Correct: ' + LETTERS[q.correctIndex] + ' — ' + escapeHtml(q.options[q.correctIndex]) + '</span></div>' +
+                  (wantExp ? '<div class="ps-exp" style="border-top:none;margin-top:0;padding-top:0;">' + richText(q.explanation) + '</div>' : '') +
+                  (wantOptNotes ? buildWrongNotesHtml(q) : '') +
+                  (incRef ? buildRefHtml(q) : '') +
+                  (incNotes ? buildNoteHtml(q) : '') +
+                '</article>';
+              }).join("") +
+            '</section>';
+          } else {
+            keySection = '<section class="ps-key-section"><h2 class="ps-key-title">Answer Key (' + list.length + ' Questions)</h2><div class="ps-key-grid">' +
+              list.map(function(q, idx) {
+                return '<div class="ps-key-item"><strong>Q' + (idx + 1) + ' (' + escapeHtml(q.id) + '):</strong> ' + LETTERS[q.correctIndex] + ' — ' + escapeHtml(q.options[q.correctIndex]) + '</div>';
+              }).join("") +
+            '</div></section>';
+          }
+        }
+
+        printSheetMount.innerHTML =
+          '<header class="ps-header">' +
+            '<h1 class="ps-title">Surgery II (NMD4202) MRCS Part A — Revision Sheet</h1>' +
+            '<p class="ps-meta">' + list.length + ' Questions · ' + escapeHtml(statusLbl) + ' · ' + (useExam ? 'Exam-Mode' : 'Studying-Mode') + ' · ' + escapeHtml(paperLbl) + ' · Printed ' + escapeHtml(dateStr) + '</p>' +
+          '</header>' +
+          cardsHtml +
+          keySection;
+
+        document.body.classList.add("is-printing-sheet");
+        const cleanup = function() {
+          document.body.classList.remove("is-printing-sheet");
+          printSheetMount.innerHTML = "";
+        };
+        window.addEventListener("afterprint", cleanup, { once: true });
+        setTimeout(function() { window.print(); }, 60);
+      }
+
+      if (printSetBtn) {
+        printSetBtn.addEventListener("click", function() {
+          if (examTaking()) {
+            showToast("Finish or exit the active mock exam before printing.");
+            return;
+          }
+          if (printSetupOpen) closePrintSetup();
+          else openPrintSetup();
+          closeMobileDrawerIfNeeded();
+        });
+      }
+      if (closePrintSetupBtn) closePrintSetupBtn.addEventListener("click", closePrintSetup);
+      document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape" && printSetupOpen) {
+          closePrintSetup();
+        }
+      });
+      if (printLecTree) {
+        printLecTree.addEventListener("change", function(e) {
+          const t = e.target;
+          if (t.classList.contains("print-spec-cb")) {
+            const sp = t.getAttribute("data-spec");
+            LECTURES_META.forEach(function(m) {
+              if (m.topic !== sp) return;
+              if (t.checked) printSelectedLecs.add(m.id); else printSelectedLecs.delete(m.id);
+            });
+          } else if (t.classList.contains("print-lec-cb")) {
+            const lid = t.getAttribute("data-lecid");
+            if (t.checked) printSelectedLecs.add(lid); else printSelectedLecs.delete(lid);
+          } else return;
+          renderPrintSetupUI();
+        });
+      }
+      if (printLecAllBtn) printLecAllBtn.addEventListener("click", function() { LECTURES_META.forEach(function(m) { printSelectedLecs.add(m.id); }); renderPrintSetupUI(); });
+      if (printLecClearBtn) printLecClearBtn.addEventListener("click", function() { printSelectedLecs.clear(); renderPrintSetupUI(); });
+      if (printLecCurrentBtn) {
+        printLecCurrentBtn.addEventListener("click", function() {
+          printSelectedLecs.clear();
+          if (selectedLectures.size > 0) selectedLectures.forEach(function(id) { printSelectedLecs.add(id); });
+          else LECTURES_META.forEach(function(m) { printSelectedLecs.add(m.id); });
+          renderPrintSetupUI();
+        });
+      }
+      [printStatusSelect, printModeSelect, printPaperSelect, printOrderSelect, printNotesOnlyCb, printIncExp, printIncOptNotes, printIncRef, printIncNotes, printKeyAtEnd].forEach(function(el) {
+        if (el) el.addEventListener("change", renderPrintSetupUI);
+      });
+      document.querySelectorAll(".print-src-cb").forEach(function(cb) { cb.addEventListener("change", renderPrintSetupUI); });
+      if (printLaunchBtn) printLaunchBtn.addEventListener("click", buildAndPrintSheet);
 
       // Quick Offline Device Sync Code Modal (gzip + base64 with plain base64 fallback)
       (function initSyncCodeModal() {
