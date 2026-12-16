@@ -3925,6 +3925,19 @@
       .top-header .stats-row > .correct-pill > span { display: none; }
     }
 
+    /* "Choose lecture": the main filter, shown open and in red so nobody misses it */
+    .lec-field-hot { padding: 6px 3px; margin: 0 -4px; border: 1px solid rgba(220, 38, 38, 0.45); border-radius: 12px; background: rgba(220, 38, 38, 0.06); }
+    .lec-field-hot .field-label-row, .lec-field-hot .field-label-row .ic { color: #dc2626; font-weight: 800; }
+    .lec-field-hot .lec-picker-btn, .lec-field-hot .lec-picker-btn.has-active-filter { border: 2px solid #dc2626; background: #fef2f2; color: #991b1b; font-weight: 800; }
+    .lec-field-hot .lec-picker-btn:hover { border-color: #b91c1c; background: #fee2e2; }
+    .lec-field-hot .lec-picker-chev { opacity: 1; }
+    .lec-field-hot .lec-picker-panel { border: 2px solid #dc2626; border-top: none; padding: 4px 3px; }
+    html[data-theme="dark"] .lec-field-hot { border-color: rgba(248, 113, 113, 0.45); background: rgba(239, 68, 68, 0.08); }
+    html[data-theme="dark"] .lec-field-hot .field-label-row, html[data-theme="dark"] .lec-field-hot .field-label-row .ic { color: #f87171; }
+    html[data-theme="dark"] .lec-field-hot .lec-picker-btn, html[data-theme="dark"] .lec-field-hot .lec-picker-btn.has-active-filter { border-color: #ef4444; background: rgba(239, 68, 68, 0.16); color: #fecaca; }
+    html[data-theme="dark"] .lec-field-hot .lec-picker-btn:hover { background: rgba(239, 68, 68, 0.24); }
+    html[data-theme="dark"] .lec-field-hot .lec-picker-panel { border-color: #ef4444; }
+
 /* === QL_CSS_START === */
 /* Global variable & cross-platform fixes */
 :root {
@@ -4842,13 +4855,13 @@ html[data-theme="dark"] #qlRoot {
 
         <section class="nav-group scope-section" aria-label="Scope">
           <div class="nav-label">Study Filters</div>
-          <div class="field">
+          <div class="field lec-field-hot">
             <span class="field-label-row"><svg class="ic" aria-hidden="true"><use href="#i-book-open"></use></svg>Choose lecture</span>
-            <button type="button" id="lecturePickerBtn" class="lec-picker-btn" aria-expanded="false" aria-controls="lecturePickerPanel" title="Open the list of specialties and lectures">
+            <button type="button" id="lecturePickerBtn" class="lec-picker-btn" aria-expanded="true" aria-controls="lecturePickerPanel" title="Show or hide the list of specialties and lectures">
               <span id="lecturePickerLabel">All specialties &amp; lectures</span>
               <span class="lec-picker-chev" aria-hidden="true">▾</span>
             </button>
-            <div id="lecturePickerPanel" class="lec-picker-panel" hidden>
+            <div id="lecturePickerPanel" class="lec-picker-panel">
               <div class="lec-picker-bar">
                 <span id="lecturePickerMeta">All 35 lectures</span>
                 <span class="lec-picker-bar-actions">
@@ -4864,11 +4877,11 @@ html[data-theme="dark"] #qlRoot {
 
           <div class="field">
             <span class="field-label-row"><svg class="ic" aria-hidden="true"><use href="#i-layers"></use></svg>Question Source</span>
-            <button type="button" id="sourcePickerBtn" class="lec-picker-btn" aria-expanded="true" aria-controls="sourcePickerPanel">
+            <button type="button" id="sourcePickerBtn" class="lec-picker-btn" aria-expanded="false" aria-controls="sourcePickerPanel">
               <span id="sourcePickerLabel">All sources (1203)</span>
               <span class="lec-picker-chev" aria-hidden="true">▾</span>
             </button>
-            <div id="sourcePickerPanel" class="lec-picker-panel">
+            <div id="sourcePickerPanel" class="lec-picker-panel" hidden>
               <div class="lec-picker-bar">
                 <span id="sourcePickerMeta">4 of 4 sources</span>
                 <span class="lec-picker-bar-actions">
