@@ -1065,6 +1065,13 @@
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
     .floating-actions.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+    #floatingActions { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .floating-next-btn { width: 34px; height: 34px; background: var(--surface); color: var(--accent); border: 1px solid var(--accent); }
+    html[data-theme="dark"] .floating-next-btn { color: var(--accent); }
+    .floating-next-btn[hidden] { display: none; }
+    .today-session-btn { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .conf-bar.conf-ask { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; border: 1px dashed var(--accent); border-radius: 999px; background: var(--accent-soft); }
+    .conf-ask-label { font-size: 0.78rem; font-weight: 700; color: var(--accent); }
 
     .floating-top-btn {
       width: 42px; height: 42px;
@@ -3902,6 +3909,21 @@
     }
 
   
+    @media (max-width: 640px) {
+      .top-header .stats-row { flex-wrap: wrap; overflow-x: visible; row-gap: 6px; }
+      .top-header .stats-row::before { content: ""; order: 2; flex-basis: 100%; height: 0; }
+      .top-header .stats-row > *, .top-header .stats-row > .stats-tool-btn { order: 3 !important; }
+      .top-header .stats-row > .stats-row-right { display: none; } /* the sidebar shows the scope */
+      .top-header .stats-row > .stats-tool-btn, .top-header .stats-row .hl-btn { padding: 0 9px; gap: 5px; }
+      .top-header .stats-row > .stat-filter-btn {
+        order: 1 !important; flex: 1 1 0; min-width: 0; height: auto; min-height: 42px; padding: 3px 2px;
+        flex-direction: column; justify-content: center; gap: 1px;
+        font-size: 0.62rem; line-height: 1.1; white-space: normal; text-align: center; border-radius: 10px;
+      }
+      .top-header .stats-row > .stat-filter-btn strong { font-size: 0.78rem; white-space: nowrap; }
+      .top-header .stats-row > .correct-pill > span { display: none; }
+    }
+
 /* === QL_CSS_START === */
 /* Global variable & cross-platform fixes */
 :root {
@@ -4609,6 +4631,33 @@ html[data-theme="dark"] #qlRoot {
   #qlRoot.ql-bar-hidden .ql-topbar { transform: translateY(-110%); box-shadow: none; }
 }
 
+/* Quick-Look toolbar: labelled groups (all buttons stay visible on desktop) */
+#qlRoot .ql-tools-btn, #qlRoot .ql-tools-head, #qlRoot .ql-tools-backdrop { display: none; }
+#qlRoot .ql-group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; padding: 3px 6px 3px 7px; border: 1px solid var(--ql-border); border-radius: 10px; background: var(--ql-bg-subtle); }
+#qlRoot .ql-group-label { font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ql-text-muted); margin-right: 2px; }
+/* Phones / small tablets: one clearly labelled Tools button opens a sheet from the bottom */
+@media (max-width: 768px) {
+  #qlRoot .ql-tools-btn { display: inline-flex; align-items: center; margin-left: auto; border-color: var(--ql-accent); color: var(--ql-accent); font-size: 13px; padding: 7px 14px; }
+  #qlRoot.ql-tools-open .ql-tools-btn { background: var(--ql-accent); color: #ffffff; }
+  #qlRoot .ql-tools-backdrop { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.38); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 59; }
+  #qlRoot.ql-tools-open .ql-tools-backdrop { opacity: 1; pointer-events: auto; }
+  #qlRoot .ql-controls {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    width: auto; margin: 0; display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px;
+    max-height: 78vh; overflow-y: auto; overflow-x: hidden;
+    padding: 12px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--ql-bg-panel); border-top: 1px solid var(--ql-border); border-radius: 16px 16px 0 0;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+    transform: translateY(105%); visibility: hidden;
+    transition: transform 0.22s ease, visibility 0s linear 0.22s;
+  }
+  #qlRoot.ql-tools-open .ql-controls { transform: none; visibility: visible; transition: transform 0.22s ease, visibility 0s; }
+  #qlRoot .ql-tools-head { display: flex; align-items: center; justify-content: space-between; font-size: 15px; color: var(--ql-text-head); }
+  #qlRoot .ql-group { display: flex; flex-wrap: wrap; gap: 7px; padding: 8px; }
+  #qlRoot .ql-group-label { flex-basis: 100%; font-size: 10.5px; }
+  #qlRoot .ql-hl-tools { flex-wrap: wrap; }
+}
+
 /* Phone flowcharts: the 760-wide SVG shrinks labels to ~3.5px, so show the same diagram as stacked boxes */
 #qlRoot .ql-dflow { display: none; }
 @media (max-width: 640px) {
@@ -4790,11 +4839,11 @@ html[data-theme="dark"] #qlRoot {
           <div class="nav-label">Study Filters</div>
           <div class="field">
             <span class="field-label-row"><svg class="ic" aria-hidden="true"><use href="#i-book-open"></use></svg>Choose lecture</span>
-            <button type="button" id="lecturePickerBtn" class="lec-picker-btn" aria-expanded="true" aria-controls="lecturePickerPanel">
+            <button type="button" id="lecturePickerBtn" class="lec-picker-btn" aria-expanded="false" aria-controls="lecturePickerPanel" title="Open the list of specialties and lectures">
               <span id="lecturePickerLabel">All specialties &amp; lectures</span>
               <span class="lec-picker-chev" aria-hidden="true">▾</span>
             </button>
-            <div id="lecturePickerPanel" class="lec-picker-panel">
+            <div id="lecturePickerPanel" class="lec-picker-panel" hidden>
               <div class="lec-picker-bar">
                 <span id="lecturePickerMeta">All 35 lectures</span>
                 <span class="lec-picker-bar-actions">
@@ -4920,6 +4969,9 @@ html[data-theme="dark"] #qlRoot {
 
         <section class="nav-group" aria-label="Actions">
           <div class="nav-label">Actions</div>
+          <button type="button" id="todaySessionBtn" class="nav-item today-session-btn" title="Reviews due today first, then new questions from your weakest lectures, up to your daily target">
+            <svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg><span>Start today's session</span>
+          </button>
           <button type="button" id="shuffleBtn" class="nav-item" title="Re-shuffle displayed questions">
             <svg class="ic" aria-hidden="true"><use href="#i-shuffle"></use></svg><span>Shuffle order</span>
           </button>
@@ -4943,6 +4995,12 @@ html[data-theme="dark"] #qlRoot {
               <svg class="ic" aria-hidden="true"><use href="#i-zap"></use></svg>Instant reveal
             </span>
             <input type="checkbox" id="instantRevealToggle" class="instant-reveal-checkbox" aria-label="Instant reveal on select" checked="">
+          </label>
+          <label class="switch-row" title="After you pick an option, tap Sure, 50-50 or Guessed to check your answer. Your tag feeds spaced repetition.">
+            <span style="display:inline-flex;align-items:center;gap:10px;">
+              <svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg>Ask how sure I am
+            </span>
+            <input type="checkbox" id="askConfToggle" class="instant-reveal-checkbox" aria-label="Ask how sure I am before checking the answer">
           </label>
         </section>
 
@@ -5341,6 +5399,9 @@ html[data-theme="dark"] #qlRoot {
 
       <!-- Floating back-to-top -->
       <div class="floating-actions" id="floatingActions">
+        <button type="button" id="nextUnansweredBtn" class="floating-top-btn floating-next-btn" aria-label="Jump to the next unanswered question" title="Next unanswered question">
+          <svg class="ic" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        </button>
         <button type="button" id="floatingTopBtn" class="floating-top-btn" aria-label="Back to top" title="Back to top">
           <svg class="ic ic-lg" aria-hidden="true"><use href="#i-arrow-up"></use></svg>
         </button>
@@ -5477,14 +5538,17 @@ html[data-theme="dark"] #qlRoot {
         <input type="search" id="qlSearchInput" class="ql-search-input" placeholder="Search signs, staging, drugs..." autocomplete="off">
         <span class="ql-search-meta" id="qlSearchMeta">/</span>
       </div>
-      <div class="ql-controls">
-        <button type="button" class="ql-pill" id="qlQuizBtn" title="Hide Q&amp;A answers for self-testing">Quiz Q&amp;A</button>
-        <button type="button" class="ql-pill" id="qlBlurBtn" title="Blur yellow high-yield facts to test recall">Blur Facts</button>
-        <button type="button" class="ql-pill" id="qlCramBtn" title="Spotlight red flags &amp; rapid pearls">Cram Mode</button>
-        <button type="button" class="ql-pill" id="qlFontDec" title="Smaller Quick-Look text">A-</button>
-        <button type="button" class="ql-pill active" id="qlFontReset" title="Default Quick-Look text">A</button>
-        <button type="button" class="ql-pill" id="qlFontInc" title="Larger Quick-Look text">A+</button>
-        <span class="ql-hl-tools" id="qlHlTools">
+      <button type="button" class="ql-pill ql-tools-btn" id="qlToolsBtn" aria-expanded="false" aria-controls="qlControls" title="Study modes, highlighter, calculator, lab values, text size, colour and PDF">🛠 Tools</button>
+      <div class="ql-tools-backdrop" id="qlToolsBackdrop" aria-hidden="true"></div>
+      <div class="ql-controls" id="qlControls">
+        <div class="ql-tools-head"><strong>Quick-Look tools</strong><button type="button" class="ql-pill" id="qlToolsCloseBtn">✕ Close</button></div>
+        <div class="ql-group" role="group" aria-label="Study modes"><span class="ql-group-label">Study</span>
+          <button type="button" class="ql-pill" id="qlQuizBtn" title="Hide Q&amp;A answers for self-testing">Quiz Q&amp;A</button>
+          <button type="button" class="ql-pill" id="qlBlurBtn" title="Blur yellow high-yield facts to test recall">Blur Facts</button>
+          <button type="button" class="ql-pill" id="qlCramBtn" title="Spotlight red flags &amp; rapid pearls">Cram Mode</button>
+        </div>
+        <div class="ql-group" role="group" aria-label="Tools"><span class="ql-group-label">Tools</span>
+          <span class="ql-hl-tools" id="qlHlTools">
           <button type="button" class="ql-pill" id="qlHlBtn" aria-pressed="false" title="Highlighter: drag over the notes to highlight; click a highlight to remove it">🖍 Highlight</button>
           <span class="ql-hl-swatches" id="qlHlSwatches" role="group" aria-label="Highlighter colour" hidden>
             <button type="button" class="ql-hl-sw" data-ql-hl-pick="yellow" aria-label="Yellow" aria-pressed="true"></button>
@@ -5494,11 +5558,19 @@ html[data-theme="dark"] #qlRoot {
             <button type="button" class="ql-pill ql-hl-clear" id="qlHlClearBtn" title="Remove all highlights in this specialty">Clear</button>
           </span>
         </span>
-        <button type="button" class="ql-pill" id="qlCalcBtn" aria-controls="calcWidget" aria-expanded="false" title="Open the calculator">🧮 Calculator</button>
-        <button type="button" class="ql-pill" id="qlLabBtn" data-open-labs="" aria-controls="labDrawer" aria-expanded="false" title="Normal lab values">🧪 Lab values</button>
-        <button type="button" class="ql-pill" id="qlThemeBtn" title="Colour theme: Light → Warm → Dark">☀ Light</button>
-        <button type="button" class="ql-pill" id="qlPrintSpecBtn" title="Print / save this specialty as an A4 PDF (1 lecture per page)">🖨 Print PDF</button>
-        <select class="ql-pill ql-print-tone" id="qlPrintTone" aria-label="PDF colour" title="PDF colour"><option value="warm">Warm PDF</option><option value="light">Light PDF</option></select>
+          <button type="button" class="ql-pill" id="qlCalcBtn" aria-controls="calcWidget" aria-expanded="false" title="Open the calculator">🧮 Calculator</button>
+          <button type="button" class="ql-pill" id="qlLabBtn" data-open-labs="" aria-controls="labDrawer" aria-expanded="false" title="Normal lab values">🧪 Lab values</button>
+        </div>
+        <div class="ql-group" role="group" aria-label="Text size"><span class="ql-group-label">Text</span>
+          <button type="button" class="ql-pill" id="qlFontDec" title="Smaller Quick-Look text">A-</button>
+          <button type="button" class="ql-pill active" id="qlFontReset" title="Default Quick-Look text">A</button>
+          <button type="button" class="ql-pill" id="qlFontInc" title="Larger Quick-Look text">A+</button>
+        </div>
+        <div class="ql-group" role="group" aria-label="Colour and PDF"><span class="ql-group-label">Colour &amp; PDF</span>
+          <button type="button" class="ql-pill" id="qlThemeBtn" title="Colour theme: Light → Warm → Dark">☀ Light</button>
+          <button type="button" class="ql-pill" id="qlPrintSpecBtn" title="Print / save this specialty as an A4 PDF (1 lecture per page)">🖨 Print PDF</button>
+          <select class="ql-pill ql-print-tone" id="qlPrintTone" aria-label="PDF colour" title="PDF colour"><option value="warm">Warm PDF</option><option value="light">Light PDF</option></select>
+        </div>
       </div>
     </header>
     <div class="ql-subbar">
@@ -6590,7 +6662,10 @@ html[data-theme="dark"] #qlRoot {
         return false;
       }
 
+      // Today's session: a fixed list (reviews due first, then new questions from the weakest lectures)
+      var todaySession = null; // { ids: [...], set: Set }
       function passesStatus(q) {
+        if (todaySession && !todaySession.set.has(q.id)) return false;
         const hasAns = has(userSelections, q.id);
         if (activeDomainFilter && typeof classifyQuestionDomain === "function" && classifyQuestionDomain(q) !== activeDomainFilter) return false;
         if (statusFilter === "UNANSWERED" && hasAns) return false;
@@ -6660,6 +6735,7 @@ html[data-theme="dark"] #qlRoot {
 
       function saveCurrentOrder() {
         if (bankOrder) return; // never overwrite the saved shuffled order with the bank order
+        if (todaySession) return; // a session list is not a scope order
         if (review || parseInt(diagnosticSelect.value, 10) > 0) return; // Self-Assessment keeps its own sampling
         saveScopeOrder(scopeSignature(), baseQuestions.map(function(q) { return q.id; }));
       }
@@ -6677,6 +6753,11 @@ html[data-theme="dark"] #qlRoot {
           if (diagVal === "P2" && q.paper !== "P2") return false;
           return true;
         });
+        if (todaySession) {
+          const inPool = new Set(pool.map(function(q) { return q.id; }));
+          baseQuestions = todaySession.ids.filter(function(id) { return inPool.has(id); }).map(function(id) { return qById[id]; });
+          return;
+        }
         const perLec = parseInt(diagVal, 10);
         if (perLec > 0) {
           baseQuestions = samplePerLectureQuestions(pool, perLec);
@@ -6768,6 +6849,7 @@ html[data-theme="dark"] #qlRoot {
 
       // preserveOrder=false is used for scope changes (lectures / sources / notes / bank): new shuffled order.
       function filterAndShuffleQuestions(preserveOrder) {
+        if (!preserveOrder) todaySession = null; // any scope change ends Today's session
         if (!preserveOrder) rebuildBase({ reshuffle: true });
         applyFilters({ keepPosition: preserveOrder });
       }
@@ -6775,6 +6857,11 @@ html[data-theme="dark"] #qlRoot {
       function updateScopeLabel() {
         if (review) {
           statScope.textContent = "Reviewing mock exam · " + review.ids.length + " questions";
+          return;
+        }
+        if (todaySession) {
+          statScope.textContent = "Today's session · " + todaySession.ids.length + " questions";
+          if (clearFiltersBtn) clearFiltersBtn.hidden = false; // the way out of the session
           return;
         }
         const hasMulti = selectedLectures.size > 0 && selectedLectures.size < LECTURES_META.length;
@@ -6807,7 +6894,7 @@ html[data-theme="dark"] #qlRoot {
         }
         statScope.textContent = text;
         if (clearFiltersBtn) {
-          const hasFilter = !review && (hasMulti || d !== "ALL" || hasSrcFilter || !notesOnly() || statusFilter !== "ALL" || Boolean(activeDomainFilter) || searchInput.value.trim().length > 0);
+          const hasFilter = !review && (hasMulti || d !== "ALL" || hasSrcFilter || !notesOnly() || statusFilter !== "ALL" || Boolean(activeDomainFilter) || Boolean(todaySession) || searchInput.value.trim().length > 0);
           clearFiltersBtn.hidden = !hasFilter;
         }
       }
@@ -6936,8 +7023,9 @@ html[data-theme="dark"] #qlRoot {
         '</button>';
       }
 
-      function revealBtnInner(isRevealed) {
-        return isRevealed ? ic("eye-off") + " Hide answer / explanation" : ic("eye") + " Show answer / explanation";
+      function revealBtnInner(isRevealed, answered) {
+        if (answered) return isRevealed ? ic("eye-off") + " Hide explanation" : ic("eye") + " Show explanation";
+        return isRevealed ? ic("eye-off") + " Hide answer" : ic("eye") + " Show answer";
       }
 
       function statusHtml(selectedIdx, locked) {
@@ -6946,6 +7034,7 @@ html[data-theme="dark"] #qlRoot {
         }
         if (selectedIdx === null) return "Select an option (A–E) above";
         if (locked) return ic("lock") + "Answer locked: Option " + LETTERS[selectedIdx];
+        if (askConf && instantReveal) return "Selected: Option " + LETTERS[selectedIdx] + " — tap how sure you are to check it";
         return "Selected Choice: Option " + LETTERS[selectedIdx];
       }
 
@@ -6966,8 +7055,21 @@ html[data-theme="dark"] #qlRoot {
       function isLockedQ(qid) { return review ? true : Boolean(lockedAnswers[qid]); }
       function isGradedQ(qid) { return review ? true : Boolean(lockedAnswers[qid] || revealedAnswers[qid]); }
 
+      // Optional flow: pick an option, then Sure / 50-50 / Guessed checks the answer (setting "Ask how sure I am")
+      var askConf = (function() { try { return localStorage.getItem("s2_mrcs_v3_ask_conf") === "1"; } catch (e) { return false; } })();
+      function askConfPending(qid) {
+        return askConf && instantReveal && !review && has(userSelections, qid) && !lockedAnswers[qid] && !revealedAnswers[qid];
+      }
       function confBarHtml(qid, isLocked) {
         const c = userConfidence[qid] || "";
+        if (!isLocked && askConfPending(qid)) {
+          return '<span class="conf-bar conf-ask" role="group" aria-label="How sure are you? Your answer is checked when you pick one">' +
+            '<span class="conf-ask-label">How sure are you?</span>' +
+            '<button type="button" class="conf-pill" data-action="set-conf" data-confirm="1" data-qid="' + qid + '" data-conf="sure">Sure</button>' +
+            '<button type="button" class="conf-pill" data-action="set-conf" data-confirm="1" data-qid="' + qid + '" data-conf="5050">50-50</button>' +
+            '<button type="button" class="conf-pill" data-action="set-conf" data-confirm="1" data-qid="' + qid + '" data-conf="guess">Guessed</button>' +
+          '</span>';
+        }
         if (review || isLocked) {
           if (!c) return "";
           const lbl = c === "sure" ? "Sure" : (c === "5050" ? "50-50" : "Guessed");
@@ -7066,7 +7168,7 @@ html[data-theme="dark"] #qlRoot {
               '<div class="q-footer-actions">' +
                 (review ? "" :
                   '<button type="button" class="show-answer-btn' + (isRevealed ? " active" : "") + '" data-action="toggle-answer" data-qid="' + q.id + '" aria-expanded="' + (isRevealed ? "true" : "false") + '">' +
-                    revealBtnInner(isRevealed) +
+                    revealBtnInner(isRevealed, selectedIdx !== null) +
                   '</button>') +
                 '<button type="button" class="retry-btn" data-action="retry" data-qid="' + q.id + '"' + (isLocked && !review ? "" : " hidden") + ' title="Clear your answer and try this question again (R)">' +
                   ic("reset") + ' Try again' +
@@ -7146,7 +7248,7 @@ html[data-theme="dark"] #qlRoot {
 
         const btn = card.querySelector('[data-action="toggle-answer"]');
         if (btn) {
-          btn.innerHTML = revealBtnInner(isRevealed);
+          btn.innerHTML = revealBtnInner(isRevealed, selectedIdx !== null);
           btn.setAttribute("aria-expanded", isRevealed ? "true" : "false");
           btn.classList.toggle("active", isRevealed);
         }
@@ -7193,7 +7295,8 @@ html[data-theme="dark"] #qlRoot {
           return;
         }
         userSelections[qid] = optIdx;
-        if (instantReveal || revealedAnswers[qid]) {
+        const waitForConf = askConf && instantReveal && !revealedAnswers[qid];
+        if (!waitForConf && (instantReveal || revealedAnswers[qid])) {
           revealedAnswers[qid] = true;
           lockedAnswers[qid] = true;
           recordQuestionAttemptStats(qid, optIdx === qById[qid].correctIndex);
@@ -7259,6 +7362,7 @@ html[data-theme="dark"] #qlRoot {
 
       function setStatusFilter(value) {
         activeDomainFilter = null;
+        if (todaySession) { todaySession = null; rebuildBase(); }
         statusFilter = value || "ALL";
         syncStatusChips();
         if (resultsShowing()) leaveExamContext();
@@ -7301,6 +7405,7 @@ html[data-theme="dark"] #qlRoot {
           const domObj = MISTAKE_DOMAINS.find(function(x) { return x.key === activeDomainFilter; });
           if (domObj) hints.push("Mistake pattern: " + domObj.label);
         }
+        if (todaySession) hints.push("Today's session (" + todaySession.ids.length + " questions)");
         const kw = searchInput.value.trim();
         if (kw) hints.push("Search: “" + kw + "”");
         return hints;
@@ -9451,6 +9556,19 @@ html[data-theme="dark"] #qlRoot {
           if (statusFilter === "NOTES") applyFilters({ keepPosition: true });
           else updateStats();
         }
+        else if (action === "set-conf" && el.getAttribute("data-confirm") === "1" && has(userSelections, qid) && !isLockedQ(qid)) {
+          // "Ask how sure I am": the tag confirms the answer and reveals it
+          userConfidence[qid] = el.getAttribute("data-conf");
+          saveConfidence();
+          const ok = userSelections[qid] === qById[qid].correctIndex;
+          revealedAnswers[qid] = true;
+          lockedAnswers[qid] = true;
+          recordQuestionAttemptStats(qid, ok);
+          updateSrsForAttempt(qid, ok);
+          saveProgress();
+          updateSingleCardDOM(qid);
+          updateStats();
+        }
         else if (action === "set-conf") {
           const val = el.getAttribute("data-conf");
           if (userConfidence[qid] === val) delete userConfidence[qid];
@@ -9716,6 +9834,8 @@ html[data-theme="dark"] #qlRoot {
       let scrollTicking = false;
       window.addEventListener("scroll", function() {
         floatingActions.classList.toggle("is-visible", window.scrollY > 400);
+        const nub = document.getElementById("nextUnansweredBtn");
+        if (nub) nub.hidden = viewMode !== "list" || Boolean(review) || examTaking();
         if (!scrollTicking) {
           scrollTicking = true;
           requestAnimationFrame(function() {
@@ -9773,6 +9893,7 @@ html[data-theme="dark"] #qlRoot {
       function toggleTopStatusFilter(target) {
         if (examTaking() || review) return;
         activeDomainFilter = null;
+        if (todaySession) { todaySession = null; rebuildBase(); }
         statusFilter = (target === "ALL" || statusFilter === target) ? "ALL" : target;
         syncStatusChips();
         applyFilters({ landing: true });
@@ -13001,6 +13122,129 @@ html[data-theme="dark"] #qlRoot {
       });
       /* === QL_JS_END === */
 
+
+      // ---------- Today's session ----------
+      function buildTodaySession() {
+        const daily = Math.max(5, Math.min(500, parseInt(studyGoal && studyGoal.daily, 10) || 40));
+        const pool = QUESTION_BANK.filter(function(q) { return srcPass(q); });
+        const due = pool.filter(function(q) { return isSrsDue(q.id); })
+          .sort(function(a, b) { return srsQueue[a.id].due - srsQueue[b.id].due; })
+          .slice(0, daily);
+        const dueSet = new Set(due.map(function(q) { return q.id; }));
+        const st = {};
+        LECTURES_META.forEach(function(m) { st[m.id] = { id: m.id, a: 0, c: 0, n: 0 }; });
+        pool.forEach(function(q) {
+          const s = st[q.lectureId];
+          if (!s) return;
+          s.n++;
+          if (has(userSelections, q.id) && isGradedQ(q.id)) { s.a++; if (userSelections[q.id] === q.correctIndex) s.c++; }
+        });
+        const lecs = LECTURES_META.map(function(m) { return st[m.id]; }).filter(function(s) { return s.n > 0; });
+        // Weakest first: lectures with 3+ answers by accuracy, then the least-practised lectures
+        const tried = lecs.filter(function(s) { return s.a >= 3; }).sort(function(x, y) { return (x.c / x.a) - (y.c / y.a); });
+        const fresh = lecs.filter(function(s) { return s.a < 3; }).sort(function(x, y) { return x.a - y.a; });
+        const order = tried.concat(fresh);
+        const need = daily - due.length;
+        const picked = [];
+        if (need > 0) {
+          const queues = order.map(function(s) {
+            return pool.filter(function(q) { return q.lectureId === s.id && !has(userSelections, q.id) && !dueSet.has(q.id); });
+          }).filter(function(qs) { return qs.length; });
+          const active = queues.slice(0, 4), spare = queues.slice(4);
+          while (picked.length < need && (active.length || spare.length)) {
+            for (let i = 0; i < active.length && picked.length < need; i++) picked.push(active[i].shift());
+            for (let i = active.length - 1; i >= 0; i--) { if (!active[i].length) { active.splice(i, 1); if (spare.length) active.push(spare.shift()); } }
+          }
+        }
+        return { ids: due.map(function(q) { return q.id; }).concat(picked.map(function(q) { return q.id; })), due: due.length, fresh: picked.length, daily: daily };
+      }
+      function startTodaySession() {
+        if (examTaking()) { showToast("Finish or submit the timed mock first."); return; }
+        const s = buildTodaySession();
+        if (!s.ids.length) { showToast("Nothing is due and every question in your current sources is answered."); return; }
+        leaveExamContext();
+        closeReport();
+        selectedLectures.clear();
+        renderLecturePicker();
+        diagnosticSelect.value = "ALL";
+        activeDomainFilter = null;
+        statusFilter = "ALL";
+        syncStatusChips();
+        searchInput.value = "";
+        todaySession = { ids: s.ids, set: new Set(s.ids) };
+        resetShowAll();
+        rebuildBase();
+        applyFilters({});
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        closeMobileDrawerIfNeeded();
+        showToast("Today's session: " + s.due + " review" + (s.due === 1 ? "" : "s") + " due + " + s.fresh + " new from your weakest or least-practised lectures (target " + s.daily + "). Press Clear filters to leave.", 6000);
+      }
+      const todaySessionBtn = document.getElementById("todaySessionBtn");
+      if (todaySessionBtn) todaySessionBtn.addEventListener("click", startTodaySession);
+
+      // ---------- Next unanswered (List view) ----------
+      function goNextUnanswered() {
+        if (viewMode !== "list" || !activeQuestions.length) return;
+        const pos = {};
+        for (let i = 0; i < activeQuestions.length; i++) pos[activeQuestions[i].id] = i;
+        const cards = questionsContainer.querySelectorAll('[id^="card_"]');
+        const hb = (topHeaderEl && topHeaderEl.getBoundingClientRect().bottom) || 0;
+        let cur = -1;
+        for (let i = 0; i < cards.length; i++) {
+          const r = cards[i].getBoundingClientRect();
+          if (r.bottom > hb + 40) { const id = cards[i].id.slice(5); if (has(pos, id)) cur = pos[id]; break; }
+        }
+        const j = nextUnansweredIndex(cur);
+        if (j < 0) { showToast("Every question in this view is answered."); return; }
+        if (j >= renderedLimit) {
+          const from = renderedLimit;
+          renderedLimit = Math.min(activeQuestions.length, Math.ceil((j + 1) / PAGE_BATCH_SIZE) * PAGE_BATCH_SIZE);
+          appendCards(from, renderedLimit);
+        }
+        const el = document.getElementById("card_" + activeQuestions[j].id);
+        if (el) { scrollToEl(el, true); setActiveCard(activeQuestions[j].id); }
+      }
+      const topHeaderEl = document.getElementById("topHeader");
+      const nextUnansweredBtn = document.getElementById("nextUnansweredBtn");
+      if (nextUnansweredBtn) nextUnansweredBtn.addEventListener("click", goNextUnanswered);
+
+      // ---------- "Ask how sure I am" setting ----------
+      const askConfToggle = document.getElementById("askConfToggle");
+      if (askConfToggle) {
+        askConfToggle.checked = askConf;
+        askConfToggle.addEventListener("change", function() {
+          askConf = Boolean(askConfToggle.checked);
+          store("s2_mrcs_v3_ask_conf", askConf ? "1" : "0");
+          if (askConf && !instantReveal) showToast("Turn on Instant reveal too: then Sure / 50-50 / Guessed checks your answer.", 4500);
+          applyFilters({ keepPosition: true });
+        });
+      }
+
+      // ---------- Quick-Look: phone Tools sheet (desktop shows the grouped buttons inline) ----------
+      (function() {
+        const btn = document.getElementById("qlToolsBtn");
+        const closeBtn = document.getElementById("qlToolsCloseBtn");
+        const backdrop = document.getElementById("qlToolsBackdrop");
+        const controls = document.getElementById("qlControls");
+        if (!btn || !qlRoot || !controls) return;
+        function setOpen(open) {
+          qlRoot.classList.toggle("ql-tools-open", open);
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+          if (typeof qlPinBar === "function") qlPinBar(open ? 600000 : 400);
+        }
+        btn.addEventListener("click", function() { setOpen(!qlRoot.classList.contains("ql-tools-open")); });
+        if (closeBtn) closeBtn.addEventListener("click", function() { setOpen(false); });
+        if (backdrop) backdrop.addEventListener("click", function() { setOpen(false); });
+        // Tools that need the notes in view close the sheet after acting
+        controls.addEventListener("click", function(e) {
+          if (!qlRoot.classList.contains("ql-tools-open")) return;
+          if (e.target.closest("#qlCalcBtn, #qlLabBtn, #qlHlBtn, #qlPrintSpecBtn, [data-ql-hl-pick], #qlQuizBtn, #qlBlurBtn, #qlCramBtn")) setTimeout(function() { setOpen(false); }, 0);
+        });
+        document.addEventListener("keydown", function(e) {
+          if (e.key === "Escape" && qlRoot.classList.contains("ql-tools-open")) { setOpen(false); e.stopPropagation(); e.preventDefault(); }
+        }, true);
+        if (qlBackBtn) qlBackBtn.addEventListener("click", function() { setOpen(false); });
+      })();
 
       // ---------- Initialize App ----------
       initTheme();
