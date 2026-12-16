@@ -1,0 +1,14 @@
+# Exclude everything by default so private university lectures, recordings,
+# backups, and scratch work are never deployed publicly to Vercel.
+*
+
+# Allow only the production Q-Bank entry point
+!index.html
+
+# Installable offline app (Add to Home Screen): manifest, service worker, icons
+!manifest.webmanifest
+!sw.js
+!icon-192.png
+!icon-512.png
+!icon-maskable-512.png
+!apple-touch-icon.png

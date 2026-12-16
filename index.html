@@ -3886,6 +3886,19 @@
       .option-label.is-correct-answer { border-color: #059669 !important; background: #ecfdf5 !important; font-weight: 700 !important; }
       .q-note-box:not([hidden]) { display: block !important; border: 1px solid #cbd5e1 !important; background: #f8fafc !important; }
       .q-note-input { border: none !important; background: transparent !important; color: #111827 !important; }
+      /* Warm (cream paper) revision sheet */
+      body.print-warm, body.print-warm .app, body.print-warm .content, body.print-warm .main-container { background: #fbf4e6 !important; color: #2b2016 !important; }
+      body.is-printing-sheet.print-warm .print-sheet-mount { background: #fbf4e6 !important; color: #2b2016 !important; }
+      body.print-warm .ps-header, body.print-warm .ps-key-title { border-bottom-color: #8a5a2b; }
+      body.print-warm .ps-title, body.print-warm .ps-stem, body.print-warm .ps-key-title { color: #2b2016; }
+      body.print-warm .ps-meta, body.print-warm .ps-card-head, body.print-warm .ps-ref { color: #6b5843; }
+      body.print-warm .ps-card { background: #fffaf1; border-color: #dcc8a6; }
+      body.print-warm .ps-opt { border-color: #e5d5ba; color: #3a2d20; }
+      body.print-warm .ps-opt.is-ans { border-color: #4d7c0f; background: #eef5df; color: #365314; }
+      body.print-warm .ps-exp, body.print-warm .ps-key-item { border-color: #e5d5ba; color: #3a2d20; }
+      body.print-warm .ps-optnotes { color: #4a3a2a; }
+      body.print-warm .ps-ref { background: #f5ead6; }
+      body.print-warm .ps-note { background: #f3ead9; border-left-color: #b45309; color: #2b2016; }
     }
 
   
@@ -4063,6 +4076,7 @@ body.ql-open .calc-widget { z-index: 1010; }
 body.ql-open #labDrawerBackdrop { z-index: 1011; }
 body.ql-open .lab-drawer { z-index: 1012; }
 #qlRoot .ql-hl-tools { display: inline-flex; align-items: center; gap: 5px; }
+#qlRoot .ql-print-tone { cursor: pointer; font: inherit; appearance: auto; }
 #qlRoot .ql-hl-swatches { display: inline-flex; align-items: center; gap: 4px; }
 #qlRoot .ql-hl-swatches[hidden] { display: none; }
 #qlRoot .ql-hl-sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ql-border-strong); cursor: pointer; padding: 0; }
@@ -5217,6 +5231,14 @@ html[data-theme="dark"] #qlRoot {
             </div>
 
             <div class="field">
+              <label for="printToneSelect" class="field-label">PDF colour</label>
+              <select id="printToneSelect" class="field-select">
+                <option value="warm" selected="">Warm (cream paper)</option>
+                <option value="light">Light (white paper)</option>
+              </select>
+            </div>
+
+            <div class="field">
               <label for="printOrderSelect" class="field-label">Question order</label>
               <select id="printOrderSelect" class="field-select">
                 <option value="lecture" selected="">Grouped by lecture</option>
@@ -5475,7 +5497,8 @@ html[data-theme="dark"] #qlRoot {
         <button type="button" class="ql-pill" id="qlCalcBtn" aria-controls="calcWidget" aria-expanded="false" title="Open the calculator">🧮 Calculator</button>
         <button type="button" class="ql-pill" id="qlLabBtn" data-open-labs="" aria-controls="labDrawer" aria-expanded="false" title="Normal lab values">🧪 Lab values</button>
         <button type="button" class="ql-pill" id="qlThemeBtn" title="Colour theme: Light → Warm → Dark">☀ Light</button>
-        <button type="button" class="ql-pill" id="qlPrintSpecBtn" title="Open isolated A4 Light-Mode 1-lecture-per-page print sheet">🖨 Print PDF</button>
+        <button type="button" class="ql-pill" id="qlPrintSpecBtn" title="Print / save this specialty as an A4 PDF (1 lecture per page)">🖨 Print PDF</button>
+        <select class="ql-pill ql-print-tone" id="qlPrintTone" aria-label="PDF colour" title="PDF colour"><option value="warm">Warm PDF</option><option value="light">Light PDF</option></select>
       </div>
     </header>
     <div class="ql-subbar">
@@ -5714,6 +5737,14 @@ html[data-theme="dark"] #qlRoot {
         return n;
       }
       function store(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+      // PDF colour for revision sheets and Quick-Look prints: "warm" (default) or "light"
+      const PRINT_TONE_KEY = "s2_mrcs_v3_print_tone";
+      function getPrintTone() { try { return localStorage.getItem(PRINT_TONE_KEY) === "light" ? "light" : "warm"; } catch (e) { return "warm"; } }
+      function setPrintTone(v) {
+        v = v === "light" ? "light" : "warm";
+        store(PRINT_TONE_KEY, v);
+        ["printToneSelect", "qlPrintTone"].forEach(function(id) { const el = document.getElementById(id); if (el) el.value = v; });
+      }
       function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
       function drop(key) { try { localStorage.removeItem(key); } catch (e) {} }
       function loadJSON(key, fallback) {
@@ -11181,8 +11212,9 @@ html[data-theme="dark"] #qlRoot {
           keySection;
 
         document.body.classList.add("is-printing-sheet");
+        document.body.classList.toggle("print-warm", getPrintTone() === "warm");
         const cleanup = function() {
-          document.body.classList.remove("is-printing-sheet");
+          document.body.classList.remove("is-printing-sheet", "print-warm");
           printSheetMount.innerHTML = "";
         };
         window.addEventListener("afterprint", cleanup, { once: true });
@@ -12632,7 +12664,16 @@ html[data-theme="dark"] #qlRoot {
           '.cram-banner h1{margin:0 0 4px;font-size:19pt;color:#0f172a;}.cram-banner p{margin:0;font-size:9.5pt;color:#475569;}' +
           '.no-print-bar{position:sticky;top:0;background:#0f172a;color:#fff;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;font-size:13px;}' +
           '.no-print-bar button{background:#2563eb;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-weight:700;cursor:pointer;}' +
-          '@media print{.no-print-bar{display:none!important;}}';
+          '@media print{.no-print-bar{display:none!important;}}' +
+          (getPrintTone() === "warm" ?
+            'body{background:#fbf4e6;color:#3a2d20;}.sheet-page{background:#fbf4e6;}' +
+            '.topic-top,.sub-h{border-bottom-color:#dcc8a6;}.topic-top h2,.sub-h,.pearls-title,.qa-q,.callout-title,.cram-banner h1{color:#2b2016;}' +
+            '.core-pearl{background:#f1e4cb;}.block-card{background:#f6ecda;border-color:#dcc8a6;}' +
+            '.svg-frame{fill:#fffaf1;stroke:#d9c6a6;}.svg-hero{fill:#4a3324;stroke:#4a3324;}.svg-hero-sub{fill:#f0e2c9;}.svg-sub{fill:#3a2d20;}.svg-line{stroke:#4a3a2a;}.svg-arrow-head{fill:#4a3a2a;}.svg-tone-neutral{fill:#f8efe0;stroke:#8a7356;}.svg-txt-neutral{fill:#4a3a2a;}' +
+            'thead th{background:#4a3324;color:#fffaf1;}tbody td{border-bottom-color:#e2d2b5;}tbody tr:nth-child(even){background:#f3e7d1;}' +
+            '.pearls-box{background:#f7ecd6;border-color:#dcc8a6;}.qa-card{background:#fffaf1;border-color:#dcc8a6;}' +
+            '.print-footer{border-top-color:#dcc8a6;color:#6b5843;}.cram-banner{background:#f6ecda;border-color:#dcc8a6;}.cram-banner p{color:#6b5843;}'
+            : '');
       }
 
       function qlRenderPrintLecturePage(spec, lc, pgNum, totalPages, extraMeta) {
@@ -12933,6 +12974,12 @@ html[data-theme="dark"] #qlRoot {
         });
       }
       if (qlPrintSpecBtn) qlPrintSpecBtn.addEventListener("click", qlPrintCurrentSpecialty);
+      ["printToneSelect", "qlPrintTone"].forEach(function(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = getPrintTone();
+        el.addEventListener("change", function() { setPrintTone(el.value); });
+      });
 
       const qlWeakestCramBtn = document.getElementById("qlWeakestCramBtn");
       if (qlWeakestCramBtn) qlWeakestCramBtn.addEventListener("click", qlPrintWeakest5FromProgress);
