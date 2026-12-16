@@ -1070,6 +1070,7 @@
     html[data-theme="dark"] .floating-next-btn { color: var(--accent); }
     .floating-next-btn[hidden] { display: none; }
     .today-session-btn { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .today-session-top { width: 100%; justify-content: center; margin: 0 0 10px; border: 1px solid var(--accent); min-height: 40px; }
     .conf-bar.conf-ask { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; border: 1px dashed var(--accent); border-radius: 999px; background: var(--accent-soft); }
     .conf-ask-label { font-size: 0.78rem; font-weight: 700; color: var(--accent); }
 
@@ -4826,6 +4827,10 @@ html[data-theme="dark"] #qlRoot {
         <span>Mock exam in progress. Filters unlock after you submit.</span>
       </div>
 
+      <button type="button" id="todaySessionBtn" class="nav-item today-session-btn today-session-top" title="Reviews due today first, then new questions from your weakest lectures, up to your daily target">
+        <svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg><span>Start today's session</span>
+      </button>
+
       <div id="filtersTopDrawer" class="controls-drawer filters-top-drawer">
         <div class="stem-mode-wrap" id="stemModeWrap">
           <div class="cohort-seg stem-mode-seg" role="group" aria-label="Question wording">
@@ -4969,9 +4974,6 @@ html[data-theme="dark"] #qlRoot {
 
         <section class="nav-group" aria-label="Actions">
           <div class="nav-label">Actions</div>
-          <button type="button" id="todaySessionBtn" class="nav-item today-session-btn" title="Reviews due today first, then new questions from your weakest lectures, up to your daily target">
-            <svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg><span>Start today's session</span>
-          </button>
           <button type="button" id="shuffleBtn" class="nav-item" title="Re-shuffle displayed questions">
             <svg class="ic" aria-hidden="true"><use href="#i-shuffle"></use></svg><span>Shuffle order</span>
           </button>
