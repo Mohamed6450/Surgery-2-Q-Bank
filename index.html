@@ -1071,6 +1071,10 @@
     .floating-next-btn[hidden] { display: none; }
     .today-session-btn { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
     .today-session-top { width: 100%; justify-content: center; margin: 0 0 10px; border: 1px solid var(--accent); min-height: 40px; }
+    .end-session-btn { background: #fef2f2; color: #b91c1c; font-weight: 800; border: 2px solid #dc2626 !important; }
+    .end-session-btn:hover { background: #fee2e2; }
+    html[data-theme="dark"] .end-session-btn { background: rgba(239, 68, 68, 0.16); color: #fecaca; border-color: #ef4444 !important; }
+    .end-session-btn[hidden] { display: none !important; }
     .conf-bar.conf-ask { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; border: 1px dashed var(--accent); border-radius: 999px; background: var(--accent-soft); }
     .conf-ask-label { font-size: 0.78rem; font-weight: 700; color: var(--accent); }
 
@@ -1745,7 +1749,9 @@
     .exam-lock-note .ic { color: var(--accent); margin-top: 1px; }
     body.exam-active .exam-lock-note { display: flex; }
     body.exam-active .sidebar .nav-group,
-    body.exam-active .sidebar .controls-drawer { opacity: 0.45; pointer-events: none; }
+    body.exam-active .sidebar .controls-drawer,
+    body.exam-active #todaySessionBtn,
+    body.exam-active #endSessionBtn { opacity: 0.45; pointer-events: none; }
     .filters-top-drawer { gap: 12px; }
 
     /* ---------- Timed mock exam: question + navigator ---------- */
@@ -3938,6 +3944,32 @@
     html[data-theme="dark"] .lec-field-hot .lec-picker-btn:hover { background: rgba(239, 68, 68, 0.24); }
     html[data-theme="dark"] .lec-field-hot .lec-picker-panel { border-color: #ef4444; }
 
+/* --- Session bar, welcome card, phone picker buttons, wrapped lecture names --- */
+.session-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 12px; background: var(--accent-soft); }
+.session-bar[hidden] { display: none !important; }
+.session-bar-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; flex: 1 1 auto; min-width: 0; }
+.session-bar-text strong { color: var(--accent); font-weight: 800; }
+.session-bar-text span { font-weight: 700; color: var(--text-primary, inherit); }
+.session-bar-track { order: 3; flex: 1 0 100%; height: 6px; border-radius: 999px; background: rgba(127, 127, 127, 0.22); overflow: hidden; }
+.session-bar-fill { height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width .25s ease; }
+.session-bar-end { background: #fef2f2; color: #b91c1c; border: 2px solid #dc2626; font-weight: 800; }
+.session-bar-end:hover { background: #fee2e2; }
+html[data-theme="dark"] .session-bar-end { background: rgba(239, 68, 68, 0.16); color: #fecaca; border-color: #ef4444; }
+.session-bar.is-complete { border-color: #16a34a; background: rgba(22, 163, 74, 0.10); }
+.session-bar.is-complete .session-bar-text strong { color: #15803d; }
+.session-bar.is-complete .session-bar-fill { background: #16a34a; }
+html[data-theme="dark"] .session-bar.is-complete .session-bar-text strong { color: #4ade80; }
+body.exam-active .session-bar, body.exam-active .welcome-card { display: none !important; }
+.welcome-card { margin: 0 0 12px; padding: 12px 14px; border: 2px solid var(--accent); border-radius: 14px; background: var(--accent-soft); }
+.welcome-card[hidden] { display: none !important; }
+.welcome-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 1rem; }
+#welcomeCloseBtn { white-space: nowrap; flex-shrink: 0; }
+.welcome-steps { margin: 8px 0 0; padding-left: 1.3em; line-height: 1.5; }
+.welcome-steps li { margin: 4px 0; }
+@media (max-width: 768px) {
+  .lec-mini-btn { min-height: 32px; padding: 4px 12px; font-size: 0.85rem; }
+}
+.spec-name, .lec-item-name { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.2; }
 /* === QL_CSS_START === */
 /* Global variable & cross-platform fixes */
 :root {
@@ -3950,6 +3982,8 @@
 }
 
 /* Revealed Lecture Name badge right next to Specialty badge */
+.q-again-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; color: #b91c1c; background: #fef2f2; border: 1px solid #fca5a5; white-space: nowrap; }
+html[data-theme="dark"] .q-again-tag { color: #fecaca; background: rgba(239, 68, 68, 0.16); border-color: rgba(248, 113, 113, 0.5); }
 .q-header-lec {
   display: none !important;
   align-items: center;
@@ -4843,6 +4877,9 @@ html[data-theme="dark"] #qlRoot {
       <button type="button" id="todaySessionBtn" class="nav-item today-session-btn today-session-top" title="Reviews due today first, then new questions from your weakest lectures, up to your daily target">
         <svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg><span>Start today's session</span>
       </button>
+      <button type="button" id="endSessionBtn" class="nav-item end-session-btn today-session-top" hidden title="Leave today's session and go back to all questions. Reviews you didn't check keep their old answers.">
+        <svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg><span>End-Session</span>
+      </button>
 
       <div id="filtersTopDrawer" class="controls-drawer filters-top-drawer">
         <div class="stem-mode-wrap" id="stemModeWrap">
@@ -5178,7 +5215,7 @@ html[data-theme="dark"] #qlRoot {
           <span class="stats-row-right">
             <span class="stat-pill random-badge">
               <svg class="ic" aria-hidden="true" style="width:13px;height:13px"><use href="#i-shuffle"></use></svg>
-              <span id="statScope">All 35 lectures randomized</span>
+              <span id="statScope">All 35 lectures in bank order</span>
             </span>
           </span>
         </div>
@@ -5389,6 +5426,29 @@ html[data-theme="dark"] #qlRoot {
             <button type="button" id="reviewBackBtn" class="btn btn-sm"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"></use></svg>Back to results</button>
             <button type="button" id="reviewExitBtn" class="btn btn-sm"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg>Exit review</button>
           </span>
+        </div>
+
+        <!-- One-time welcome for new users (new key s2_mrcs_v3_welcome_done) -->
+        <section id="welcomeCard" class="welcome-card" hidden="" aria-label="How to use this Q-Bank">
+          <div class="welcome-head">
+            <strong>👋 Welcome! How to use this Q-Bank</strong>
+            <button type="button" id="welcomeCloseBtn" class="btn btn-sm btn-primary">Got it</button>
+          </div>
+          <ol class="welcome-steps">
+            <li><b>Pick what to study:</b> open <b>Choose lecture</b> (the red box in the filter panel; on a phone, tap the <b>filters button</b> at the top left first). Or tap <b>Start today's session</b> for a ready-made daily set.</li>
+            <li><b>Answer:</b> tap an option to see if you're right and read the explanation. Use the <b>Correct</b> and <b>Incorrect</b> buttons at the top to review your answers later.</li>
+            <li><b>Keep your progress safe:</b> it's saved only in this browser. Tap <b>Back up progress</b> in the filter panel now and then, and use <b>Restore</b> on a new phone.</li>
+          </ol>
+        </section>
+
+        <!-- Today's session progress -->
+        <div id="sessionBar" class="session-bar" hidden="">
+          <div class="session-bar-text">
+            <strong id="sessionBarTitle">Today's session</strong>
+            <span id="sessionBarCount"></span>
+          </div>
+          <div class="session-bar-track" aria-hidden="true"><div id="sessionBarFill" class="session-bar-fill"></div></div>
+          <button type="button" id="sessionBarEndBtn" class="btn btn-sm session-bar-end"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg>End-Session</button>
         </div>
 
         <div id="examContainer" hidden=""></div>
@@ -6562,7 +6622,19 @@ html[data-theme="dark"] #qlRoot {
         refreshSourceCounts(sc);
       }
 
+      // Answers shown by "Show all answers" on questions you never answered are a peek, not progress.
+      function clearShowAllPeeks() {
+        const peeked = loadJSON("s2_mrcs_v3_showall_peeks", null);
+        if (!Array.isArray(peeked)) return;
+        let changed = false;
+        peeked.forEach(function(id) {
+          if (typeof id === "string" && !has(userSelections, id) && revealedAnswers[id]) { delete revealedAnswers[id]; changed = true; }
+        });
+        try { localStorage.removeItem("s2_mrcs_v3_showall_peeks"); } catch (e) {}
+        if (changed) saveProgress();
+      }
       function resetShowAll() {
+        if (allRevealed) clearShowAllPeeks();
         allRevealed = false;
         toggleAllAnswersBtn.innerHTML = ic("eye") + "<span>Show all answers</span>";
       }
@@ -6669,11 +6741,42 @@ html[data-theme="dark"] #qlRoot {
         }
         return searchIndexCache;
       }
+      // American <-> British spellings: a search also tries the other spelling (the bank is mostly British).
+      const SPELLING_PAIRS = [
+        ["pheo", "phaeo"], ["hemo", "haemo"], ["hema", "haema"], ["emia", "aemia"], ["emic", "aemic"],
+        ["edema", "oedema"], ["esophag", "oesophag"], ["estrogen", "oestrogen"], ["pediatr", "paediatr"],
+        ["orthoped", "orthopaed"], ["gynec", "gynaec"], ["anesth", "anaesth"], ["celiac", "coeliac"],
+        ["diarrhea", "diarrhoea"], ["apnea", "apnoea"], ["tumor", "tumour"], ["color", "colour"],
+        ["behavior", "behaviour"], ["fiber", "fibre"], ["center", "centre"], ["liter", "litre"],
+        ["cesarean", "caesarean"], ["fetal", "foetal"], ["maneuver", "manoeuvre"], ["leuko", "leuco"],
+        ["sulfa", "sulpha"], ["ization", "isation"], ["ize", "ise"], ["yze", "yse"]
+      ];
+      let lastQueryVariants = { q: null, list: [] };
+      function queryVariants(query) {
+        if (lastQueryVariants.q === query) return lastQueryVariants.list;
+        const out = [query];
+        for (let i = 0; i < SPELLING_PAIRS.length && out.length < 12; i++) {
+          const a = SPELLING_PAIRS[i][0], b = SPELLING_PAIRS[i][1];
+          const n = out.length;
+          for (let k = 0; k < n && out.length < 12; k++) {
+            const v = out[k];
+            if (v.indexOf(b) !== -1) { const w = v.split(b).join(a); if (out.indexOf(w) === -1) out.push(w); }
+            else if (v.indexOf(a) !== -1) { const w = v.split(a).join(b); if (out.indexOf(w) === -1) out.push(w); }
+          }
+        }
+        lastQueryVariants = { q: query, list: out };
+        return out;
+      }
       function matchesQuery(q, query) {
         if (!query) return true;
         const idx = ensureSearchIndex();
-        if (idx[q.id] && idx[q.id].indexOf(query) !== -1) return true;
-        if (userNotes[q.id] && String(userNotes[q.id]).toLowerCase().indexOf(query) !== -1) return true;
+        const text = idx[q.id] || "";
+        const note = userNotes[q.id] ? String(userNotes[q.id]).toLowerCase() : "";
+        const vs = queryVariants(query);
+        for (let i = 0; i < vs.length; i++) {
+          if (text.indexOf(vs[i]) !== -1) return true;
+          if (note && note.indexOf(vs[i]) !== -1) return true;
+        }
         return false;
       }
 
@@ -6803,8 +6906,8 @@ html[data-theme="dark"] #qlRoot {
       // Next unanswered question after index `from` (wrapping round); -1 if every question is answered.
       function nextUnansweredIndex(from) {
         const n = activeQuestions.length;
-        for (let j = from + 1; j < n; j++) { if (!has(userSelections, activeQuestions[j].id)) return j; }
-        for (let j = 0; j <= Math.min(from, n - 1); j++) { if (!has(userSelections, activeQuestions[j].id)) return j; }
+        for (let j = from + 1; j < n; j++) { if (!has(userSelections, activeQuestions[j].id) || sessionHidden(activeQuestions[j].id)) return j; }
+        for (let j = 0; j <= Math.min(from, n - 1); j++) { if (!has(userSelections, activeQuestions[j].id) || sessionHidden(activeQuestions[j].id)) return j; }
         return -1;
       }
       // Focus-view "Next": always step sequentially through the bank so solved questions are never skipped.
@@ -6864,12 +6967,14 @@ html[data-theme="dark"] #qlRoot {
 
       // preserveOrder=false is used for scope changes (lectures / sources / notes / bank): new shuffled order.
       function filterAndShuffleQuestions(preserveOrder) {
-        if (!preserveOrder) todaySession = null; // any scope change ends Today's session
+        if (!preserveOrder) endTodaySession(); // any scope change ends Today's session
         if (!preserveOrder) rebuildBase({ reshuffle: true });
         applyFilters({ keepPosition: preserveOrder });
       }
 
       function updateScopeLabel() {
+        const endSessionBtnEl = document.getElementById("endSessionBtn");
+        if (endSessionBtnEl) endSessionBtnEl.hidden = !todaySession || Boolean(review);
         if (review) {
           statScope.textContent = "Reviewing mock exam · " + review.ids.length + " questions";
           return;
@@ -6894,7 +6999,7 @@ html[data-theme="dark"] #qlRoot {
         } else if (scope) {
           text = scope;
         } else {
-          text = "All " + LECTURES_META.length + " lectures randomized";
+          text = "All " + LECTURES_META.length + " lectures" + (bankOrder ? " in bank order" : " shuffled");
         }
         const srcShort = SOURCE_SHORT_NAMES;
         const hasSrcFilter = !isAllSourcesSelected();
@@ -6935,6 +7040,7 @@ html[data-theme="dark"] #qlRoot {
       }
 
       function updateStats() {
+        syncSessionBar();
         const s = setCounts(activeQuestions);
         if (bookmarkCountEl) bookmarkCountEl.textContent = String(countTrue(bookmarkedIds));
         const dueEl = document.getElementById("dueCount");
@@ -7132,6 +7238,7 @@ html[data-theme="dark"] #qlRoot {
       }
 
       function cardHtml(q, idx, total) {
+        if (sessionHidden(q.id)) return withSessionHidden(q.id, function() { return cardHtml(q, idx, total); });
         const selectedIdx = has(userSelections, q.id) ? userSelections[q.id] : null;
         const isRevealed = isRevealedQ(q.id);
         const isLocked = isLockedQ(q.id);
@@ -7172,7 +7279,7 @@ html[data-theme="dark"] #qlRoot {
         return (
           '<article class="' + cardClasses + '" id="card_' + q.id + '" data-qid="' + q.id + '" data-idx="' + idx + '">' +
             '<div class="q-header">' +
-              '<div class="q-header-left"><span class="q-number">Question ' + (idx + 1) + ' of ' + total + '</span>' + qIdTagHtml(q.id) + (mod ? '<span class="q-header-mod" data-mod="' + mod + '"><span class="module-dot"></span>' + escapeHtml(MOD_SHORT[q.topic] || q.topic) + '</span>' : '') + (q.lectureId ? '<span class="q-header-lec"' + (mod ? ' data-mod="' + mod + '"' : '') + ' title="Lecture: ' + escapeHtml(cleanLectureTitle(q.lectureId)) + '">' + escapeHtml(cleanLectureTitle(q.lectureId)) + '</span>' : '') + '</div>' +
+              '<div class="q-header-left"><span class="q-number">Question ' + (idx + 1) + ' of ' + total + '</span>' + qIdTagHtml(q.id) + (todaySession && sessionTagIds && sessionTagIds.has(q.id) ? '<span class="q-again-tag" title="You got this wrong or guessed it before. Answer it again. Your saved answer only changes when you check a new one.">↻ Answer again</span>' : '') + (mod ? '<span class="q-header-mod" data-mod="' + mod + '"><span class="module-dot"></span>' + escapeHtml(MOD_SHORT[q.topic] || q.topic) + '</span>' : '') + (q.lectureId ? '<span class="q-header-lec"' + (mod ? ' data-mod="' + mod + '"' : '') + ' title="Lecture: ' + escapeHtml(cleanLectureTitle(q.lectureId)) + '">' + escapeHtml(cleanLectureTitle(q.lectureId)) + '</span>' : '') + '</div>' +
               bookmarkBtnHtml(q.id, Boolean(bookmarkedIds[q.id])) +
             '</div>' +
             stemHtml(q) +
@@ -7226,6 +7333,7 @@ html[data-theme="dark"] #qlRoot {
 
       // Update a single practice card in place (keeps keyboard focus inside the card)
       function updateSingleCardDOM(qid) {
+        if (sessionHidden(qid)) return withSessionHidden(qid, function() { return updateSingleCardDOM(qid); });
         const card = document.getElementById("card_" + qid);
         const q = qById[qid];
         if (!card || !q) return;
@@ -7300,6 +7408,7 @@ html[data-theme="dark"] #qlRoot {
 
       function selectAnswer(qid, optIdx) {
         if (!qById[qid]) return;
+        if (sessionHidden(qid)) startSessionRetry(qid);
         activeQid = qid;
         if (isLockedQ(qid)) {
           lockedHint();
@@ -7332,6 +7441,7 @@ html[data-theme="dark"] #qlRoot {
 
       function toggleReveal(qid) {
         if (review || !qById[qid]) return;
+        if (sessionHidden(qid)) startSessionRetry(qid);
         const nowRevealed = !revealedAnswers[qid];
         if (nowRevealed) {
           revealedAnswers[qid] = true;
@@ -7377,7 +7487,7 @@ html[data-theme="dark"] #qlRoot {
 
       function setStatusFilter(value) {
         activeDomainFilter = null;
-        if (todaySession) { todaySession = null; rebuildBase(); }
+        if (todaySession) { endTodaySession(); rebuildBase(); }
         statusFilter = value || "ALL";
         syncStatusChips();
         if (resultsShowing()) leaveExamContext();
@@ -7468,7 +7578,7 @@ html[data-theme="dark"] #qlRoot {
           paginationContainer.innerHTML =
             '<div class="load-more-bar">' +
               '<div style="font-size: 0.9rem; font-weight: 600; color: var(--text-secondary);">' +
-                'Showing <strong>' + countToRender + '</strong> of <strong>' + activeQuestions.length + '</strong> randomized questions (' + remaining + ' remaining)' +
+                'Showing <strong>' + countToRender + '</strong> of <strong>' + activeQuestions.length + '</strong> questions (' + remaining + ' remaining)' +
               '</div>' +
               '<div class="load-more-buttons">' +
                 '<button type="button" id="loadMoreBtn" class="btn btn-primary" data-action="load-more">' + ic("plus") + ' Load next ' + nextBatch + ' Questions</button>' +
@@ -8846,7 +8956,8 @@ html[data-theme="dark"] #qlRoot {
           confidence: userConfidence,
           srs: srsQueue,
           goal: studyGoal,
-          qlHighlights: loadJSON("s2_mrcs_v3_ql_highlights", {})
+          qlHighlights: loadJSON("s2_mrcs_v3_ql_highlights", {}),
+          highlights: highlightsByQid
         };
       }
 
@@ -8898,6 +9009,13 @@ html[data-theme="dark"] #qlRoot {
             }
           }
           saveNotes();
+        }
+        if (data.highlights && typeof data.highlights === "object") {
+          for (const k in data.highlights) {
+            const hv = data.highlights[k];
+            if (has(data.highlights, k) && qById[k] && hv && typeof hv === "object" && !highlightsByQid[k]) highlightsByQid[k] = hv;
+          }
+          saveHighlights();
         }
         if (data.qlHighlights && typeof data.qlHighlights === "object") {
           const curQl = loadJSON("s2_mrcs_v3_ql_highlights", {}) || {};
@@ -9239,15 +9357,27 @@ html[data-theme="dark"] #qlRoot {
       });
 
       toggleAllAnswersBtn.addEventListener("click", function() {
-        allRevealed = !allRevealed;
-        for (let i = 0; i < activeQuestions.length; i++) {
-          const id = activeQuestions[i].id;
-          if (allRevealed) {
-            revealedAnswers[id] = true;
-            if (has(userSelections, id)) lockedAnswers[id] = true;
-          } else {
-            delete revealedAnswers[id];
+        if (allRevealed) {
+          allRevealed = false;
+          clearShowAllPeeks();
+        } else {
+          allRevealed = true;
+          const peeked = [];
+          for (let i = 0; i < activeQuestions.length; i++) {
+            const id = activeQuestions[i].id;
+            if (has(userSelections, id)) {
+              // a picked-but-unchecked answer becomes a checked attempt, as before
+              if (!lockedAnswers[id]) {
+                lockedAnswers[id] = true;
+                revealedAnswers[id] = true;
+                updateSrsForAttempt(id, userSelections[id] === qById[id].correctIndex);
+              }
+            } else if (!revealedAnswers[id]) {
+              revealedAnswers[id] = true;
+              peeked.push(id);
+            }
           }
+          store("s2_mrcs_v3_showall_peeks", JSON.stringify(peeked)); // new key
         }
         saveProgress();
         toggleAllAnswersBtn.innerHTML = allRevealed ? ic("eye-off") + "<span>Hide all answers</span>" : ic("eye") + "<span>Show all answers</span>";
@@ -9908,7 +10038,7 @@ html[data-theme="dark"] #qlRoot {
       function toggleTopStatusFilter(target) {
         if (examTaking() || review) return;
         activeDomainFilter = null;
-        if (todaySession) { todaySession = null; rebuildBase(); }
+        if (todaySession) { endTodaySession(); rebuildBase(); }
         statusFilter = (target === "ALL" || statusFilter === target) ? "ALL" : target;
         syncStatusChips();
         applyFilters({ landing: true });
@@ -13139,6 +13269,87 @@ html[data-theme="dark"] #qlRoot {
 
 
       // ---------- Today's session ----------
+      // Due reviews were answered before (wrong or guessed). In the session their cards are drawn blank so they are
+      // answered again, but saved progress is not changed: the old answer stays until a new one is checked.
+      var sessionResetIds = null; // reviews still drawn blank (in memory only)
+      var sessionTagIds = null;   // every review in this session, for the "Answer again" tag
+      function sessionHidden(qid) { return Boolean(todaySession && sessionResetIds && sessionResetIds.has(qid)); }
+      function withSessionHidden(qid, fn) {
+        // Draw one card as if unanswered, then put every value straight back (nothing is saved in between).
+        const sv = { has: has(userSelections, qid), sel: userSelections[qid], rev: revealedAnswers[qid], lock: lockedAnswers[qid], conf: userConfidence[qid] };
+        sessionResetIds.delete(qid);
+        delete userSelections[qid]; delete revealedAnswers[qid]; delete lockedAnswers[qid]; delete userConfidence[qid];
+        try { return fn(); } finally {
+          if (sv.has) userSelections[qid] = sv.sel;
+          if (sv.rev !== undefined) revealedAnswers[qid] = sv.rev;
+          if (sv.lock !== undefined) lockedAnswers[qid] = sv.lock;
+          if (sv.conf !== undefined) userConfidence[qid] = sv.conf;
+          sessionResetIds.add(qid);
+        }
+      }
+      function startSessionRetry(qid) {
+        // First touch of a blank review card: keep the old answer aside (new key) until the new one is checked.
+        const st = loadJSON("s2_mrcs_v3_session_stash", {}) || {};
+        st[qid] = { sel: userSelections[qid], rev: Boolean(revealedAnswers[qid]), lock: Boolean(lockedAnswers[qid]), conf: userConfidence[qid] || "" };
+        store("s2_mrcs_v3_session_stash", JSON.stringify(st));
+        sessionResetIds.delete(qid);
+        delete userSelections[qid]; delete revealedAnswers[qid]; delete lockedAnswers[qid]; delete userConfidence[qid];
+        saveConfidence();
+      }
+      function restoreSessionStash() {
+        // Any re-attempt not checked yet gets its old answer back; checked ones keep the new answer.
+        const st = loadJSON("s2_mrcs_v3_session_stash", null);
+        if (!st || typeof st !== "object") return false;
+        let changed = false;
+        for (const k in st) {
+          if (!has(st, k) || !qById[k] || lockedAnswers[k]) continue;
+          const r = st[k];
+          if (!r || typeof r.sel !== "number") continue;
+          userSelections[k] = r.sel;
+          if (r.rev) revealedAnswers[k] = true; else delete revealedAnswers[k];
+          if (r.lock) lockedAnswers[k] = true;
+          if (r.conf) userConfidence[k] = r.conf; else delete userConfidence[k];
+          changed = true;
+        }
+        try { localStorage.removeItem("s2_mrcs_v3_session_stash"); } catch (e) {}
+        if (changed) { saveProgress(); saveConfidence(); }
+        return changed;
+      }
+      function sessionProgress() {
+        let done = 0, correct = 0;
+        todaySession.ids.forEach(function(id) {
+          if (qById[id] && has(userSelections, id) && isGradedQ(id) && !sessionHidden(id)) {
+            done++;
+            if (userSelections[id] === qById[id].correctIndex) correct++;
+          }
+        });
+        return { done: done, correct: correct, total: todaySession.ids.length };
+      }
+      function syncSessionBar() {
+        const bar = document.getElementById("sessionBar");
+        if (!bar) return;
+        const on = Boolean(todaySession) && !review && !examTaking();
+        bar.hidden = !on;
+        if (!on) return;
+        const p = sessionProgress();
+        const complete = p.total > 0 && p.done >= p.total;
+        bar.classList.toggle("is-complete", complete);
+        document.getElementById("sessionBarTitle").textContent = complete ? "🎉 Session complete!" : "Today's session";
+        document.getElementById("sessionBarCount").textContent = complete
+          ? p.correct + " / " + p.total + " correct (" + Math.round(100 * p.correct / p.total) + "%)"
+          : p.done + " / " + p.total + " done" + (p.done ? " · " + p.correct + " correct" : "");
+        document.getElementById("sessionBarFill").style.width = (p.total ? Math.round(100 * p.done / p.total) : 0) + "%";
+        if (complete && !todaySession.completeShown) {
+          todaySession.completeShown = true;
+          showToast("🎉 Session complete: " + p.correct + " / " + p.total + " correct. Tap End-Session to go back to all questions.", 7000);
+        }
+      }
+      function endTodaySession() {
+        todaySession = null;
+        sessionResetIds = null;
+        sessionTagIds = null;
+        restoreSessionStash();
+      }
       function buildTodaySession() {
         const daily = Math.max(5, Math.min(500, parseInt(studyGoal && studyGoal.daily, 10) || 40));
         const pool = QUESTION_BANK.filter(function(q) { return srcPass(q); });
@@ -13175,6 +13386,7 @@ html[data-theme="dark"] #qlRoot {
       }
       function startTodaySession() {
         if (examTaking()) { showToast("Finish or submit the timed mock first."); return; }
+        if (todaySession) endTodaySession(); // starting again: settle the last session first
         const s = buildTodaySession();
         if (!s.ids.length) { showToast("Nothing is due and every question in your current sources is answered."); return; }
         leaveExamContext();
@@ -13187,15 +13399,45 @@ html[data-theme="dark"] #qlRoot {
         syncStatusChips();
         searchInput.value = "";
         todaySession = { ids: s.ids, set: new Set(s.ids) };
+        sessionResetIds = new Set(s.ids.filter(function(id) { return has(userSelections, id); }));
+        sessionTagIds = new Set(sessionResetIds);
+        const nReset = sessionResetIds.size;
         resetShowAll();
         rebuildBase();
         applyFilters({});
         window.scrollTo({ top: 0, behavior: "smooth" });
         closeMobileDrawerIfNeeded();
-        showToast("Today's session: " + s.due + " review" + (s.due === 1 ? "" : "s") + " due + " + s.fresh + " new from your weakest or least-practised lectures (target " + s.daily + "). Press Clear filters to leave.", 6000);
+        showToast("Today's session: " + s.due + " review" + (s.due === 1 ? "" : "s") + " due + " + s.fresh + " new from your weakest or least-practised lectures (target " + s.daily + "). " + (nReset ? "Reviews start blank so you answer them again. Your saved progress doesn't change; an old answer is replaced only when you check a new one. " : "") + "Press Clear filters to leave.", 9000);
       }
       const todaySessionBtn = document.getElementById("todaySessionBtn");
       if (todaySessionBtn) todaySessionBtn.addEventListener("click", startTodaySession);
+      function endTodaySessionByUser() {
+        if (!todaySession) return;
+        endTodaySession();
+        rebuildBase();
+        applyFilters({ landing: true });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        closeMobileDrawerIfNeeded();
+        showToast("Session ended. Back to all questions. Reviews you didn't check keep their old answers.");
+      }
+      const endSessionBtn = document.getElementById("endSessionBtn");
+      if (endSessionBtn) endSessionBtn.addEventListener("click", endTodaySessionByUser);
+      const sessionBarEndBtn = document.getElementById("sessionBarEndBtn");
+      if (sessionBarEndBtn) sessionBarEndBtn.addEventListener("click", endTodaySessionByUser);
+
+      // ---------- One-time welcome card (new users only) ----------
+      function initWelcomeCard() { // called at start-up, after saved progress is loaded
+        const card = document.getElementById("welcomeCard");
+        if (!card) return;
+        let done = false;
+        try { done = localStorage.getItem("s2_mrcs_v3_welcome_done") === "1"; } catch (e) {}
+        if (done || Object.keys(userSelections).length > 0) return; // returning users never see it
+        card.hidden = false;
+        document.getElementById("welcomeCloseBtn").addEventListener("click", function() {
+          card.hidden = true;
+          store("s2_mrcs_v3_welcome_done", "1");
+        });
+      }
 
       // ---------- Next unanswered (List view) ----------
       function goNextUnanswered() {
@@ -13264,6 +13506,9 @@ html[data-theme="dark"] #qlRoot {
       // ---------- Initialize App ----------
       initTheme();
       loadSavedPreferences();
+      restoreSessionStash();
+      clearShowAllPeeks();
+      initWelcomeCard();
       applyFontScale(fontIdx, false);
       updateDropdownOptionCounts();
       populateLectureSelect(false);
